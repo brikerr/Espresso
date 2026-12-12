@@ -12,9 +12,14 @@ Editorial minimalism rooted in print design. The visual language borrows from sp
 
 | Role | Family | Fallback | Source |
 |---|---|---|---|
-| Display | Cormorant Garamond | Georgia, serif | Google Fonts |
-| Body | Karla | system-ui, sans-serif | Google Fonts |
+| Display | Fraunces (italic, opsz 144, SOFT 100, WONK 1) | Georgia, serif | Google Fonts |
+| Body / UI | Geist | system-ui, sans-serif | Google Fonts |
+| Data / readouts | Geist Mono (tabular, slashed zero) | ui-monospace, Menlo | Google Fonts |
 | Icons | Material Symbols Outlined | — | Google Fonts (variable) |
+
+Fonts are set through `--font-display`, `--font-body` and `--font-mono`, so a licensed family (for example Name Sans + Name Mono) can replace them by changing three variables and the `<link>`. Canvas labels use the same families (`var font` in the script).
+
+The sections below describe the original Cormorant Garamond + Karla system; the "2026 refresh" block at the end of the stylesheet overrides sizes for the readout strip, control dock, legend and blurb.
 
 ### Display Type — Cormorant Garamond
 
