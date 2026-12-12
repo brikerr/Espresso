@@ -887,6 +887,14 @@
   @media (prefers-reduced-motion: reduce) {
     .lab-card, .controls, .inspector { transition: none; }
   }
+  /* ALIGN — paired cards share one grid: tops, titles, charts and readouts line up */
+  .lab-row { grid-template-rows: auto auto auto; align-items: stretch; row-gap: 0; }
+  .lab-row > .lab-card { margin-top: 0 !important; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  .lab-row > .lab-card > figcaption { align-self: start; }
+  .lab-row > .lab-card > .lab-chart { align-self: start; }
+  .lab-row > .lab-card > .lab-readout { align-self: start; }
+  .lab-row .lab-card:nth-child(2) { transition-delay: 0ms; }
+  @media (max-width: 900px) { .lab-row > .lab-card + .lab-card { margin-top: 20px !important; } }
 </style>
 </head>
 <body>

@@ -549,7 +549,7 @@
     if (!lab || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     lab.classList.add('lab-reveal');
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      entries.forEach(function (e) { if (e.isIntersecting) { var row = e.target.parentElement && e.target.parentElement.classList.contains('lab-row') ? e.target.parentElement.children : [e.target]; Array.prototype.forEach.call(row, function (n) { n.classList.add('in'); io.unobserve(n); }); } });
     }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
     lab.querySelectorAll('.lab-head, .lab-card').forEach(function (n) { io.observe(n); });
   }
