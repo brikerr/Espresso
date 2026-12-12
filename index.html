@@ -911,6 +911,11 @@
   #lab { scroll-margin-top: 68px; }
   body.tour-active .chrome-band { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .chrome-band { transition: none; transform: none; } }
+
+  /* INTRO GUTTER: the hero intro keeps a clear 56px gutter from the chart's labels */
+  .lab > .coffee-blurb { position: static; opacity: 1; animation: none; max-width: 680px; margin: 0 0 56px; pointer-events: auto; }
+  .lab > .coffee-blurb h3 { font-size: 24px; }
+  .lab > .coffee-blurb p { font-size: 15px; line-height: 1.65; }
 </style>
 </head>
 <body>
@@ -3633,6 +3638,33 @@ tourChapters.forEach(function(ch) {
   var on = false;
   function check() { var s = window.scrollY > 24; if (s !== on) { on = s; document.body.classList.toggle('scrolled', s); } }
   window.addEventListener('scroll', check, { passive: true }); check();
+})();
+</script>
+<script>
+(function () {
+  var blurb = document.querySelector('.coffee-blurb'); if (!blurb) return;
+  var canvas = document.getElementById('extraction'), lab = document.getElementById('lab');
+  var mobile = window.matchMedia('(max-width: 700px)');
+  var GUTTER = 44, MIN = 190, MAX = 300, last = '';
+  function fit() {
+    var home0 = blurb.__home || (blurb.__home = { p: blurb.parentNode, n: blurb.nextSibling });
+    if (document.body.classList.contains('tour-active')) { if (blurb.parentNode === lab) home0.p.insertBefore(blurb, home0.n); blurb.style.maxWidth = ''; return; }
+    if (mobile.matches || !canvas || typeof state === 'undefined') return;
+    var clear = state.cx - state.maxR - 6; if (!isFinite(clear)) return;
+    var cr = canvas.getBoundingClientRect();
+    var home = blurb.__home || (blurb.__home = { p: blurb.parentNode, n: blurb.nextSibling });
+    var inLab = blurb.parentNode === lab;
+    if (inLab) home.p.insertBefore(blurb, home.n);
+    var left = blurb.getBoundingClientRect().left;
+    var avail = Math.floor(cr.left + clear - GUTTER - left);
+    var key = avail >= MIN ? 'w' + Math.min(avail, MAX) : 'lab';
+    if (key === 'lab') { if (lab) lab.insertBefore(blurb, lab.firstChild); blurb.style.maxWidth = ''; }
+    else { blurb.style.maxWidth = Math.min(avail, MAX) + 'px'; }
+    last = key;
+  }
+  var t; function soon() { clearTimeout(t); t = setTimeout(fit, 60); }
+  window.addEventListener('resize', soon); setTimeout(fit, 300); setTimeout(fit, 1200);
+  new MutationObserver(soon).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
