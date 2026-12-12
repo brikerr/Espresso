@@ -24,10 +24,10 @@ Entirely client-side. One `index.html` with inline CSS and JavaScript. No build 
 | Layer | Technology |
 |---|---|
 | 2D visualization | HTML5 Canvas 2D API |
-| 3D cross-section | Three.js r128 (CDN) |
+| 3D cross-section | Three.js r128 (CDN), with a 2D canvas fallback when WebGL is unavailable |
 | Typography | Cormorant Garamond, Karla (Google Fonts) |
 | Icons | Material Symbols Outlined |
-| Audio | Pre-generated ElevenLabs TTS narration |
+| Audio | Pre-generated TTS narration (Gemini or ElevenLabs) |
 | Video capture | Canvas `captureStream()` + `MediaRecorder` |
 | State | URL query params via `URLSearchParams` |
 | Deployment | Vercel (static) |
@@ -57,10 +57,20 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Regenerating narration audio requires an ElevenLabs API key:
+Narration text lives in `scripts/narration.js`. To regenerate the audio with Gemini TTS (recommended):
 
 ```
-export ELEVENLABS_API_KEY=your_key_here
+export GEMINI_API_KEY=your_key_here   # from https://aistudio.google.com/apikey — never commit it
+node scripts/generate-audio-gemini.js              # all chapters
+node scripts/generate-audio-gemini.js 04-temperature  # just one
+```
+
+Optional: `GEMINI_TTS_VOICE` (default `Charon`), `GEMINI_TTS_MODEL` (default `gemini-3.8-flash-tts`), `GEMINI_TTS_STYLE`. ffmpeg on your PATH converts the output to the `.mp3` files the page loads.
+
+The original ElevenLabs generator still works:
+
+```
+export ELEVENLABS_API_KEY=your_key_here ELEVENLABS_VOICE_ID=voice_id
 node scripts/generate-audio.js
 ```
 

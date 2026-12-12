@@ -1607,15 +1607,34 @@ var clock3D = 0;
 // Track puck layer Y offsets and heights for particles/channeling
 var puckLayerData = { yOffsets: [], heights: [], totalH: 0, radius: 1.8 };
 
+function webglAvailable() {
+  try {
+    var c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+
 function init3D() {
-  if (typeof THREE === 'undefined') return;
+  // If Three.js failed to load or the browser has WebGL disabled (e.g. hardware
+  // acceleration off), fall back to a 2D cross-section. Previously the
+  // WebGLRenderer constructor threw here, which aborted the whole script and
+  // took the narrated tour down with it.
+  if (typeof THREE === 'undefined' || !webglAvailable()) { initPuckFallback2D(); return; }
+
+  try {
+    renderer3d = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  } catch (e) {
+    console.warn('WebGL renderer unavailable, using 2D cross-section:', e && e.message);
+    renderer3d = null;
+    initPuckFallback2D();
+    return;
+  }
 
   scene3d = new THREE.Scene();
   camera3d = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
   camera3d.position.set(4, 4, 6);
   camera3d.lookAt(0, 0.3, 0);
 
-  renderer3d = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer3d.setClearColor(0x000000, 0);
   var rect3d = puck3dContainer.getBoundingClientRect();
@@ -2183,6 +2202,180 @@ function animate3D() {
   updateHighlight3D();         // Legend hover sync
 
   renderer3d.render(scene3d, camera3d);
+}
+
+// ============================================================
+// 2D CROSS-SECTION FALLBACK — used when WebGL is unavailable.
+// Draws the same three-phase puck as an oblique cylinder stack
+// with falling water, channeling paths and crema, driven by the
+// same state (grind, brew, theme, legend highlight).
+// ============================================================
+var puckFallback = null;
+
+function initPuckFallback2D() {
+  var cv = document.createElement('canvas');
+  cv.className = 'puck-fallback';
+  cv.style.cursor = 'default';
+  puckFallback = { canvas: cv, ctx: cv.getContext('2d'), drops: [], t: 0, grind: state.currentGrind };
+  puck3dContainer.insertBefore(cv, puck3dContainer.firstChild);
+  puck3dContainer.classList.add('no-webgl');
+  var hint = puck3dContainer.querySelector('.rotate-hint');
+  if (hint) hint.innerHTML = '<span class="material-symbols-outlined">layers</span>Puck cross-section';
+  for (var i = 0; i < 40; i++) puckFallback.drops.push({ x: Math.random(), y: Math.random(), v: 0.004 + Math.random() * 0.006 });
+  resizePuckFallback();
+  window.addEventListener('resize', resizePuckFallback);
+  requestAnimationFrame(drawPuckFallback);
+}
+
+function resizePuckFallback() {
+  if (!puckFallback) return;
+  var r = puck3dContainer.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  puckFallback.canvas.width = Math.max(1, r.width * dpr);
+  puckFallback.canvas.height = Math.max(1, r.height * dpr);
+  puckFallback.canvas.style.width = r.width + 'px';
+  puckFallback.canvas.style.height = r.height + 'px';
+  puckFallback.dpr = dpr;
+}
+
+function hexA(hex, a) {
+  return 'rgba(' + ((hex >> 16) & 255) + ',' + ((hex >> 8) & 255) + ',' + (hex & 255) + ',' + a + ')';
+}
+
+function drawPuckFallback() {
+  requestAnimationFrame(drawPuckFallback);
+  var f = puckFallback; if (!f) return;
+  var ctx = f.ctx, dpr = f.dpr || 1;
+  var W = f.canvas.width / dpr, H = f.canvas.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  f.t += 1 / 60;
+  f.grind += (state.currentGrind - f.grind) * 0.08;
+
+  var bcfg = brewConfigs[state.activeBrew];
+  var p3d = bcfg.puck3d;
+  var gv = getGrindValues(f.grind);
+  var dark = state.isDark;
+  var hl = state.highlightedLayer;
+  function mul(name) { return !hl || hl === name ? 1 : 0.25; }
+
+  // Geometry: oblique cylinder, ellipse ratio 0.32
+  var rx = W * 0.30 * (p3d.radius / 1.8);
+  var ry = rx * 0.32;
+  var totalH = H * 0.26 * (p3d.height / 1.2);
+  var cx = W * 0.5, baseY = H * 0.62 + totalH * 0.25;
+
+  // Ground grid lines
+  ctx.strokeStyle = dark ? 'rgba(212,165,116,0.08)' : 'rgba(184,115,51,0.10)';
+  ctx.lineWidth = 1;
+  for (var g = -4; g <= 4; g++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + 4, rx * (1.1 + Math.abs(g) * 0.12), ry * (1.1 + Math.abs(g) * 0.12), 0, 0, Math.PI * 2);
+    if (g === 0 || g % 2) continue;
+    ctx.stroke();
+  }
+
+  var colors = dark ? [0xD4A574, 0xC9A84C, 0xA08030] : [0xB87333, 0xC9A84C, 0x8B6914];
+  var fills = [0.22, 0.16, 0.10];
+  // Top-to-bottom phase heights: acids, sugars, bitters
+  var fr = [gv.phase1End, gv.phase2End - gv.phase1End, 1 - gv.phase2End];
+  var names = bcfg.phaseNames || ['Acids', 'Sugars', 'Bitters'];
+  var pm = mul('phases');
+
+  // Draw bottom (bitters) first so top layers overlap correctly
+  var y = baseY;
+  var bands = [];
+  for (var i = 2; i >= 0; i--) {
+    var h = totalH * fr[i];
+    bands.push({ i: i, yBottom: y, yTop: y - h });
+    y -= h;
+  }
+  var topY = y;
+  bands.forEach(function(b) {
+    var col = colors[b.i];
+    var pulse = 0.85 + 0.15 * Math.sin(f.t * 1.4 + b.i);
+    ctx.fillStyle = hexA(col, fills[b.i] * pulse * pm);
+    ctx.beginPath();
+    ctx.ellipse(cx, b.yBottom, rx, ry, 0, 0, Math.PI);
+    ctx.lineTo(cx - rx, b.yTop);
+    ctx.ellipse(cx, b.yTop, rx, ry, 0, Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = hexA(col, 0.45 * pm);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, b.yBottom, rx, ry, 0, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - rx, b.yBottom); ctx.lineTo(cx - rx, b.yTop); ctx.moveTo(cx + rx, b.yBottom); ctx.lineTo(cx + rx, b.yTop); ctx.stroke();
+    // Label
+    var midY = (b.yTop + b.yBottom) / 2;
+    if (b.yBottom - b.yTop > 10) {
+      ctx.fillStyle = dark ? 'rgba(240,230,215,' + (0.7 * pm) + ')' : 'rgba(40,30,20,' + (0.7 * pm) + ')';
+      ctx.font = '500 10px Karla, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(names[b.i], cx + rx + 10, midY + 3);
+      ctx.strokeStyle = hexA(col, 0.35 * pm);
+      ctx.beginPath(); ctx.moveTo(cx + rx + 2, midY); ctx.lineTo(cx + rx + 8, midY); ctx.stroke();
+    }
+  });
+  // Top face
+  ctx.fillStyle = hexA(colors[0], 0.14 * pm);
+  ctx.strokeStyle = hexA(colors[0], 0.5 * pm);
+  ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Temperature glow (center-hot)
+  if (state.showTemp) {
+    var tm = mul('temp');
+    var tg = ctx.createRadialGradient(cx, topY, 0, cx, topY, rx);
+    tg.addColorStop(0, 'rgba(184,64,48,' + (0.28 * tm) + ')');
+    tg.addColorStop(1, 'rgba(184,64,48,0)');
+    ctx.save(); ctx.translate(cx, topY); ctx.scale(1, ry / rx); ctx.translate(-cx, -topY);
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(cx, topY, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Shower screen / filter
+  var sy = topY - 10;
+  ctx.strokeStyle = dark ? 'rgba(200,200,200,' + (p3d.screenOpacity + 0.1) + ')' : 'rgba(110,110,110,' + (p3d.screenOpacity + 0.1) + ')';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.ellipse(cx, sy, rx * (p3d.screenRadius / p3d.radius), ry * (p3d.screenRadius / p3d.radius), 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Channeling paths (count scales with risk)
+  var cm = mul('channeling');
+  var nCh = Math.round(gv.channeling * 6);
+  ctx.strokeStyle = 'rgba(160,82,45,' + (0.55 * cm * (0.6 + 0.4 * Math.sin(f.t * 3))) + ')';
+  ctx.lineWidth = 1.2;
+  for (var c = 0; c < nCh; c++) {
+    var px = cx + rx * (-0.7 + 1.4 * ((c * 0.6180339) % 1));
+    ctx.beginPath(); ctx.moveTo(px, topY + ry * 0.3);
+    var steps = 6;
+    for (var s = 1; s <= steps; s++) {
+      var yy = topY + ry * 0.3 + (baseY - topY) * (s / steps);
+      ctx.lineTo(px + Math.sin(c * 3 + s * 1.7) * 4, yy);
+    }
+    ctx.stroke();
+  }
+
+  // Water drops falling from screen into puck
+  var fm = mul('flow');
+  ctx.fillStyle = dark ? 'rgba(170,200,230,' + (0.6 * fm) + ')' : 'rgba(70,110,160,' + (0.6 * fm) + ')';
+  var speed = state.activeBrew === 'espresso' ? 1.6 : state.activeBrew === 'aeropress' ? 1.2 : 0.7;
+  f.drops.forEach(function(d) {
+    d.y += d.v * speed;
+    if (d.y > 1) { d.y = 0; d.x = Math.random(); }
+    var ex = cx + (d.x * 2 - 1) * rx * 0.85;
+    var ey = sy + d.y * (baseY - sy);
+    ctx.beginPath(); ctx.arc(ex, ey, 1.3, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Crema (espresso only)
+  if (state.showCrema && state.activeBrew === 'espresso') {
+    var crm = mul('crema');
+    var pr = 0.5 + 0.08 * Math.sin(f.t * 2);
+    ctx.strokeStyle = 'rgba(218,165,32,' + (0.5 * crm) + ')';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, topY, rx * pr, ry * pr, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1;
+  }
 }
 
 init3D();
