@@ -940,6 +940,26 @@
     .chrome-mark, .chrome-mark * { animation: none !important; transition: none !important; }
     .chrome-mark .mk-steam, .chrome-mark .mk-bub { opacity: .6; }
   }
+
+  /* DOCKED INSPECTOR: the readout sits beside the chart, tied to the selected band
+     by a hairline leader; the hover tooltip shrinks to a one-line label. */
+  .inspector.docked { top: var(--dock-top, 8px); bottom: auto; left: var(--dock-left); right: auto; max-height: calc(100% - 16px); }
+  .insp-leader {
+    position: absolute; z-index: 44; height: 1px; pointer-events: none; transform-origin: left center;
+    background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 35%, transparent));
+    opacity: 0; transition: opacity 240ms var(--ease-out);
+  }
+  .insp-leader::before { content: ''; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent); }
+  .insp-bracket { position: absolute; z-index: 44; width: 2px; border-radius: 2px; background: var(--primary); pointer-events: none; opacity: 0; transition: opacity 240ms var(--ease-out); }
+  body.inspector-open .insp-leader.on, body.inspector-open .insp-bracket.on { opacity: 1; }
+  .phase-tooltip { max-width: 280px; padding: 8px 12px !important; }
+  .phase-tooltip .zt-item, .phase-tooltip .zt-res { display: none; }
+  .phase-tooltip .zt-title { font-size: 12.5px; margin: 0; }
+  .phase-tooltip .zt-range { margin: 2px 0 0; }
+  .phase-tooltip .zt-hint { margin-top: 6px; }
+  body.tour-active .phase-tooltip .zt-item, body.tour-active .phase-tooltip .zt-res { display: block; }
+  body.inspector-open:not(.tour-active) .phase-tooltip { opacity: 0 !important; }
+  @media (max-width: 700px) { .insp-leader, .insp-bracket { display: none; } }
 </style>
 </head>
 <body>
@@ -3698,6 +3718,47 @@ tourChapters.forEach(function(ch) {
   b.innerHTML = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">      <path class="mk-steam mk-s1" d="M16 11 c-2 -2.5 2 -4 0 -7"/>      <path class="mk-steam mk-s2" d="M21 11 c-2 -2.5 2 -4 0 -7"/>      <path class="mk-cup" d="M10.5 13.5 h17 v4.5 a7 7 0 0 1 -7 7 h-3 a7 7 0 0 1 -7 -7 Z"/>      <path class="mk-handle" d="M27.5 15 h1.6 a2.6 2.6 0 0 1 0 5.2 h-2.2"/>      <path class="mk-crema" d="M12 14.6 h14"/>    </svg>';
   b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   document.body.appendChild(b);
+})();
+</script>
+<script>
+(function () {
+  var box = document.getElementById('inspector'), cont = document.getElementById('canvasContainer');
+  if (!box || !cont) return;
+  var leader = document.createElement('div'); leader.className = 'insp-leader';
+  var bracket = document.createElement('div'); bracket.className = 'insp-bracket';
+  cont.appendChild(leader); cont.appendChild(bracket);
+  var mobile = matchMedia('(max-width: 700px)');
+  function geo() {
+    var m = /Phase (\d)/.exec(box.textContent || ''); if (!m) return null;
+    var ph = +m[1], gv = getGrindValues(state.currentGrind);
+    var ends = [0, gv.phase1End, gv.phase2End, 1];
+    var r = state.maxR * (ends[ph - 1] + ends[ph]) / 2;
+    var ang = -0.42; return { ax: state.cx + r * Math.cos(ang), ay: state.cy + r * Math.sin(ang), y0: null, y1: null, dockX: state.cx + state.maxR + 36 };
+  }
+  function place() {
+    var open = box.classList.contains('open');
+    function off() { leader.classList.toggle('on', false); bracket.classList.toggle('on', false); if (box.classList.contains('docked')) box.classList.remove('docked'); }
+    if (!open || mobile.matches || typeof state === 'undefined') { off(); return; }
+    var g = geo(); if (!g) return;
+    var cw = cont.clientWidth, ch = cont.clientHeight, w = box.offsetWidth || 300;
+    var left = g.dockX;
+    if (left + w > cw - 8) left = cw - 8 - w;
+    if (left < g.ax + 24) { off(); return; }
+    var h = box.offsetHeight, top = Math.max(8, Math.min(ch - h - 8, g.ay - h / 2));
+    box.style.setProperty('--dock-left', left + 'px'); box.style.setProperty('--dock-top', top + 'px');
+    if (!box.classList.contains('docked')) box.classList.add('docked');
+    var ly = Math.max(top + 20, Math.min(top + h - 20, g.ay));
+    leader.style.left = g.ax + 'px'; leader.style.top = g.ay + 'px';
+    var dx = left - g.ax, dy = ly - g.ay;
+    leader.style.width = Math.hypot(dx, dy) + 'px';
+    leader.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    if (!leader.classList.contains('on')) leader.classList.add('on');
+    if (g.y0 != null) { bracket.style.left = (g.bx - 1) + 'px'; bracket.style.top = g.y0 + 'px'; bracket.style.height = (g.y1 - g.y0) + 'px'; if (!bracket.classList.contains('on')) bracket.classList.add('on'); } else bracket.classList.toggle('on', false);
+  }
+  new MutationObserver(function () { requestAnimationFrame(place); }).observe(box, { attributes: true, attributeFilter: ['class'], childList: true });
+  addEventListener('resize', function () { requestAnimationFrame(place); });
+  var last = '';
+  (function tick() { var k = typeof state !== 'undefined' ? [state.currentLevel, state.currentGrind, state.colLeft, state.cx, state.maxR].join() : ''; if (k !== last) { last = k; place(); } setTimeout(tick, 250); })();
 })();
 </script>
 </body>
