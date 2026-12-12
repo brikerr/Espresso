@@ -7,12 +7,15 @@
 <meta name="theme-color" content="#FFFFFF">
 <title>Espresso Extraction Anatomy</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <style>
   :root {
-    --font-display: 'Cormorant Garamond', Georgia, serif;
-    --font-body: 'Karla', system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Geist', system-ui, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
     --ease: ease-in-out;
     --ease-out: ease-out;
     --dur: 400ms;
@@ -38,12 +41,12 @@
   }
 
   [data-theme="dark"] {
-    --bg: #111111;
-    --surface: #1A1A1A;
-    --surface-hover: #242424;
-    --text: #E8E8E8;
-    --text-secondary: #9A9A9A;
-    --text-muted: #6A6A6A;
+    --bg: #110F0D;
+    --surface: #1A1714;
+    --surface-hover: #241F1B;
+    --text: #EDE6DD;
+    --text-secondary: #ABA297;
+    --text-muted: #857B70;
     --border: rgba(255,255,255,0.10);
     --border-hover: rgba(255,255,255,0.20);
     --primary: #D4A574;
@@ -438,6 +441,151 @@
     .tour-ctrl-btn .material-symbols-outlined { font-size: 16px; }
     .tour-controls { bottom: 48px; right: 10px; gap: 6px; }
   }
+  /* ============================================================
+     2026 refresh: type, readouts, control dock, legend, mobile.
+     Overrides the base rules above; tokens per site in :root.
+     ============================================================ */
+  :root {
+    --font-body: 'Geist', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --radius: 3px;
+    --dock-h: 32px;
+  }
+  body { font-feature-settings: 'ss01', 'cv11'; letter-spacing: -0.003em; }
+
+  /* ---- Header ---- */
+  .page { padding: 18px 28px 18px; gap: 0; }
+  .header { gap: 6px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 400;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .header-text h1 {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: -0.02em;
+  }
+
+  /* ---- Readout strip ---- */
+  .stats { gap: 0; margin-top: 14px; }
+  .stat {
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+    height: auto; padding: 2px 22px; border-bottom: none;
+    border-left: 1px solid var(--border);
+  }
+  .stat:first-child { border-left: none; }
+  .stat:hover { border-bottom-color: transparent; }
+  .stat .k {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 400;
+    letter-spacing: 0.12em; color: var(--text-muted);
+  }
+  .stat .v {
+    font-family: var(--font-mono); font-size: 17px; font-weight: 400;
+    font-variant-numeric: tabular-nums slashed-zero; letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  /* ---- Corner buttons ---- */
+  .theme-btn, .tour-btn-fixed { top: 16px; width: 36px; height: 36px; border-radius: var(--radius); background: transparent; }
+  .theme-btn { right: 16px; } .tour-btn-fixed { left: 16px; }
+  .tour-btn-fixed {
+    width: auto; padding: 0 12px 0 10px; gap: 6px; display: inline-flex; align-items: center;
+    border: 1px solid var(--border); font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  }
+  .tour-btn-fixed::after { content: 'Guided tour'; }
+  .tour-btn-fixed:hover { border-color: var(--border-hover); color: var(--text); }
+  .tour-btn-fixed .material-symbols-outlined { font-size: 17px; }
+
+  /* ---- Control dock ---- */
+  .controls {
+    align-self: center; gap: 18px; padding: 10px 14px; margin-top: 6px;
+    border: 1px solid var(--border); border-radius: calc(var(--radius) * 2);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 6px; }
+  .ctrl-label, .ctrl-group > .ctrl-label {
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 400; letter-spacing: 0.12em; color: var(--text-muted);
+  }
+  .ctrl-sep { width: 1px; align-self: stretch; background: var(--border); }
+  .btn-group {
+    height: var(--dock-h); padding: 2px; gap: 2px; border: none; border-radius: var(--radius);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  .gbtn {
+    padding: 0 12px; font-size: 12.5px; font-weight: 450; border-radius: calc(var(--radius) - 1px);
+    color: var(--text-secondary);
+  }
+  .gbtn + .gbtn::before { display: none; }
+  .gbtn:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+  .gbtn.on {
+    border-bottom: none; color: var(--text);
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .chip-row { display: flex; gap: 4px; }
+  .chip {
+    height: var(--dock-h); padding: 0 11px 0 9px; gap: 6px; border-radius: var(--radius);
+    border: 1px solid var(--border); font-size: 12.5px; font-weight: 450;
+  }
+  .chip .material-symbols-outlined { font-size: 15px; }
+  .chip:not(.on) { color: var(--text-muted) !important; }
+  .chip:hover { border-color: var(--border-hover); }
+  .chip.on { color: var(--text) !important; }
+  .chip.temp.on { background: color-mix(in srgb, var(--tertiary) 14%, transparent); border-color: color-mix(in srgb, var(--tertiary) 55%, transparent); }
+  .chip.crema.on, .chip.overlay.on { background: color-mix(in srgb, var(--secondary) 14%, transparent); border-color: color-mix(in srgb, var(--secondary) 55%, transparent); }
+  .chip.temp.on .material-symbols-outlined { color: var(--tertiary); }
+  .chip.crema.on .material-symbols-outlined, .chip.overlay.on .material-symbols-outlined { color: var(--secondary); }
+
+  /* ---- Legend ---- */
+  .legend { gap: 2px 6px; padding: 12px 0 0; }
+  .legend-item { font-size: 11.5px; font-weight: 450; color: var(--text-secondary); padding: 4px 8px; gap: 7px; border-radius: var(--radius); }
+  .legend-item:hover { color: var(--text); }
+  .legend-dot { width: 8px; height: 8px; }
+  .cap-btn { font-size: 11.5px; gap: 6px; }
+  .cap-btn .material-symbols-outlined { font-size: 15px; }
+
+  /* ---- Blurb ---- */
+  .coffee-blurb, .info-blurb { max-width: 300px; left: 4px; }
+  .coffee-blurb h3, .info-blurb h3 { font-size: 20px; font-weight: 400; color: var(--text); margin-bottom: 8px; }
+  .coffee-blurb p, .info-blurb p { font-size: 12.5px; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+  body.tour-active .coffee-blurb p, body.tour-active .info-blurb p { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+  /* ---- Tooltips ---- */
+  .tooltip, .phase-tooltip { border-radius: calc(var(--radius) * 2); font-size: 13px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+  .phase-tooltip .zt-range { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; }
+  .rotate-hint { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; }
+
+  /* ---- Tour ---- */
+  .tour-ctrl-btn { border-radius: var(--radius); }
+  .tour-pip { border-radius: 2px; }
+
+  /* ---- Mobile ---- */
+  @media (max-width: 700px) {
+    .page { padding: 64px 12px 12px; height: auto; max-height: none; min-height: 100dvh; overflow: visible; }
+    body { display: block; }
+    .eyebrow { font-size: 9.5px; }
+    .header-text h1 { font-size: 30px; }
+    .stats {
+      flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 12px -12px 0; padding: 0 12px;
+      scrollbar-width: none;
+    }
+    .stats::-webkit-scrollbar { display: none; }
+    .stat { padding: 2px 14px; flex-shrink: 0; height: auto; }
+    .stat .v { font-size: 15px; }
+    .viz { flex: none; height: 62vh; min-height: 380px; }
+    #puck3dContainer { width: 150px; height: 150px; bottom: 0; right: 0; }
+    .coffee-blurb, .info-blurb { position: static; max-width: none; opacity: 1; margin: 12px 4px 0; order: 10; }
+    .controls { flex-wrap: wrap; justify-content: flex-start; gap: 12px; padding: 12px; align-self: stretch; }
+    .ctrl-sep { display: none; }
+    .btn-group { overflow-x: auto; max-width: 100%; }
+    .gbtn { padding: 0 10px; font-size: 12px; white-space: nowrap; }
+    .legend { justify-content: flex-start; }
+    .ambiance-btn { position: static; transform: none; order: -1; width: 100%; }
+    .palette-picker { right: 56px; top: 16px; height: 36px; }
+  }
+
+  .header-text h1 { font-weight: 300; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
+  .coffee-blurb h3 { font-variation-settings: 'opsz' 36, 'SOFT' 100; }
 </style>
 </head>
 <body>
@@ -450,6 +598,7 @@
 <div class="page">
   <header class="header" style="animation: rise 800ms ease-in-out both; animation-delay: 0ms;">
     <div class="header-text">
+      <div class="eyebrow">The chemistry of a 25-second shot</div>
       <h1>Espresso Extraction Anatomy</h1>
     </div>
   </header>
@@ -484,21 +633,26 @@
   </div>
 
   <div class="controls" style="animation: rise 800ms ease-in-out both; animation-delay: 300ms;">
-    <span class="ctrl-label">Grind</span>
+    <div class="ctrl-group"><span class="ctrl-label">Grind</span>
     <div class="btn-group" id="grindGroup">
       <button class="gbtn" data-grind="0">Fine</button>
       <button class="gbtn on" data-grind="1">Med-Fine</button>
       <button class="gbtn" data-grind="2">Medium</button>
       <button class="gbtn" data-grind="3">Coarse</button>
-    </div>
+    </div></div>
+    <div class="ctrl-sep"></div>
+    <div class="ctrl-group"><span class="ctrl-label">Layers</span><div class="chip-row">
     <button class="chip temp on" id="tempToggle"><span class="material-symbols-outlined">thermostat</span>Temp</button>
     <button class="chip crema on" id="cremaToggle"><span class="material-symbols-outlined">blur_on</span>Crema</button>
+    </div></div>
+    <div class="ctrl-sep"></div>
+    <div class="ctrl-group"><span class="ctrl-label">Method</span>
     <div class="btn-group" id="brewToggle">
       <button class="gbtn on" data-brew="espresso">Espresso</button>
       <button class="gbtn" data-brew="pourover">Pour-Over</button>
       <button class="gbtn" data-brew="aeropress">AeroPress</button>
       <button class="gbtn" data-brew="frenchpress">French Press</button>
-    </div>
+    </div></div>
   </div>
 
   <div class="legend" id="legendBar" style="animation: rise 800ms ease-in-out both; animation-delay: 400ms;">
@@ -1098,7 +1252,7 @@ function draw() {
 
   var cx = w * 0.5;
   var cy = h * 0.5;
-  var font = "'Karla', system-ui, sans-serif";
+  var font = "'Geist Mono', ui-monospace, monospace";
 
   state.currentGrind = lerp(state.currentGrind, state.targetGrind, 0.06);
   var cfg = brewConfigs[state.activeBrew];
@@ -1120,7 +1274,7 @@ function draw() {
     return hl === layerName ? 1 : 0.04;
   }
 
-  var bgColor = c('#111111', '#FFFFFF');
+  var bgColor = c('#110F0D', '#FFFFFF');
   ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, w, h);
 
@@ -1193,7 +1347,7 @@ function draw() {
     var lbx = cx;
     var lby = cy - pr;
     ctx.fillStyle = c('rgba(212,165,116,' + a + ')', 'rgba(184,115,51,' + a + ')');
-    ctx.font = "500 9px 'Karla', sans-serif";
+    ctx.font = "500 9px Geist, system-ui, sans-serif";
     ctx.textAlign = 'center';
     ctx.fillText(timeLabels[idx], lbx, lby - 4);
   });
@@ -1262,7 +1416,7 @@ function draw() {
       ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]);
       // Label
       ctx.fillStyle = c('rgba(220,100,60,0.35)', 'rgba(180,60,30,0.30)');
-      ctx.font = "400 8px 'Karla', sans-serif";
+      ctx.font = "400 8px Geist, system-ui, sans-serif";
       ctx.textAlign = 'left';
       ctx.fillText(ct.label, cx + cr + 4, cy - 2);
     });
@@ -2309,7 +2463,7 @@ function drawPuckFallback() {
     var midY = (b.yTop + b.yBottom) / 2;
     if (b.yBottom - b.yTop > 10) {
       ctx.fillStyle = dark ? 'rgba(240,230,215,' + (0.7 * pm) + ')' : 'rgba(40,30,20,' + (0.7 * pm) + ')';
-      ctx.font = '500 10px Karla, sans-serif';
+      ctx.font = '500 10px Geist, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(names[b.i], cx + rx + 10, midY + 3);
       ctx.strokeStyle = hexA(col, 0.35 * pm);
@@ -2700,7 +2854,7 @@ document.getElementById('exportPNG').addEventListener('click', function() {
   var watermark = grindLabel + ' \u00B7 ' + brewLabel + ' \u00B7 ' + tempLabel + ' \u00B7 ' + cremaLabel + ' \u00B7 ' + dateLabel;
 
   var fontSize = 12 * dpr;
-  offCtx.font = '500 ' + fontSize + 'px Karla, system-ui, sans-serif';
+  offCtx.font = '500 ' + fontSize + 'px Geist, system-ui, sans-serif';
   var textW = offCtx.measureText(watermark).width;
   var padX = 10 * dpr;
   var padY = 6 * dpr;
@@ -3077,6 +3231,22 @@ tourChapters.forEach(function(ch) {
   a.src = ch.audio;
   tourAudioCache[ch.id] = a;
 });
+</script>
+
+<script>
+(function () {
+  var mq = window.matchMedia('(max-width: 700px)');
+  var blurb = document.querySelector('.coffee-blurb, .info-blurb');
+  if (!blurb) return;
+  var home = blurb.parentNode, next = blurb.nextSibling;
+  var page = document.querySelector('.page');
+  function place() {
+    if (mq.matches) { if (blurb.parentNode !== page) page.appendChild(blurb); }
+    else if (blurb.parentNode !== home) home.insertBefore(blurb, next);
+    window.dispatchEvent(new Event('resize'));
+  }
+  mq.addEventListener('change', place); place();
+})();
 </script>
 </body>
 </html>
