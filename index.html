@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -590,7 +590,7 @@
 </head>
 <body>
 <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">
-  <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+  <span class="material-symbols-outlined" id="themeIcon">light_mode</span>
 </button>
 <button class="tour-btn-fixed" id="tourStartBtn" aria-label="Start guided tour">
   <span class="material-symbols-outlined">auto_stories</span>
@@ -679,7 +679,7 @@ var state = {
   currentGrind: 1, targetGrind: 1,
   showTemp: true, showCrema: true,
   flowPulse: 0, cremaPhase: 0,
-  isDark: true,
+  isDark: false,
   hoveredPhase: 0,
   highlightedLayer: null,
   mouseX: 0, mouseY: 0,
@@ -925,7 +925,7 @@ var channelingPaths = [
 // ============================================================
 // URL STATE ENCODING
 // ============================================================
-var urlDefaults = { grind: 1, brew: 'espresso', temp: 1, crema: 1, theme: 'dark' };
+var urlDefaults = { grind: 1, brew: 'espresso', temp: 1, crema: 1, theme: 'light' };
 
 function loadStateFromURL() {
   var p = new URLSearchParams(window.location.search);
@@ -1346,8 +1346,8 @@ function draw() {
     // Time label at top of circle
     var lbx = cx;
     var lby = cy - pr;
-    ctx.fillStyle = c('rgba(212,165,116,' + a + ')', 'rgba(184,115,51,' + a + ')');
-    ctx.font = "500 9px Geist, system-ui, sans-serif";
+    ctx.fillStyle = c('rgba(212,165,116,0.75)', 'rgba(140,82,30,0.85)');
+    ctx.font = "500 9.5px 'Geist Mono', ui-monospace, monospace";
     ctx.textAlign = 'center';
     ctx.fillText(timeLabels[idx], lbx, lby - 4);
   });
@@ -1370,16 +1370,16 @@ function draw() {
     ctx.fillStyle = isHovered
       ? c('rgba(212,165,116,0.90)', 'rgba(184,115,51,0.85)')
       : isDimmed
-        ? c('rgba(200,200,210,0.20)', 'rgba(100,100,110,0.25)')
-        : c('rgba(200,200,210,0.70)', 'rgba(100,100,110,0.70)');
+        ? c('rgba(237,230,221,0.3)', 'rgba(40,30,22,0.3)')
+        : c('rgba(237,230,221,0.88)', 'rgba(40,30,22,0.88)');
     ctx.font = '600 11px ' + font;
     ctx.textAlign = 'left';
     ctx.fillText(z.name, lx + 10, ly - 1);
     ctx.fillStyle = isHovered
-      ? c('rgba(212,165,116,0.55)', 'rgba(184,115,51,0.55)')
+      ? c('rgba(212,165,116,0.75)', 'rgba(150,90,35,0.8)')
       : isDimmed
-        ? c('rgba(200,200,210,0.08)', 'rgba(100,100,110,0.10)')
-        : c('rgba(200,200,210,0.45)', 'rgba(100,100,110,0.50)');
+        ? c('rgba(237,230,221,0.18)', 'rgba(40,30,22,0.2)')
+        : c('rgba(237,230,221,0.62)', 'rgba(60,45,35,0.68)');
     ctx.font = '400 10px ' + font;
     ctx.fillText(z.sub, lx + 10, ly + 12);
   });
@@ -1415,8 +1415,8 @@ function draw() {
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 6]); ctx.stroke(); ctx.setLineDash([]);
       // Label
-      ctx.fillStyle = c('rgba(220,100,60,0.35)', 'rgba(180,60,30,0.30)');
-      ctx.font = "400 8px Geist, system-ui, sans-serif";
+      ctx.fillStyle = c('rgba(230,120,80,0.8)', 'rgba(160,50,20,0.85)');
+      ctx.font = "500 9px 'Geist Mono', ui-monospace, monospace";
       ctx.textAlign = 'left';
       ctx.fillText(ct.label, cx + cr + 4, cy - 2);
     });
