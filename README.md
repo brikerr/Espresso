@@ -65,7 +65,9 @@ node scripts/generate-audio-gemini.js              # all chapters
 node scripts/generate-audio-gemini.js 04-temperature  # just one
 ```
 
-Optional: `GEMINI_TTS_VOICE` (default `Charon`), `GEMINI_TTS_MODEL` (default `gemini-3.8-flash-tts`), `GEMINI_TTS_STYLE`. ffmpeg on your PATH converts the output to the `.mp3` files the page loads.
+Requests are paced for the free tier (about 3 per minute) and retried on rate limits. Raw output is cached as `audio/*.wav` (gitignored), so re-running only generates chapters that are missing; pass `--force` to redo everything. On macOS, `brew install ffmpeg` first so the WAVs get converted to the `.mp3` files the page loads.
+
+Optional: `GEMINI_TTS_DELAY_MS` (default 21000), `GEMINI_TTS_VOICE` (default `Charon`), `GEMINI_TTS_MODEL` (default `gemini-3.8-flash-tts`), `GEMINI_TTS_STYLE`. ffmpeg on your PATH converts the output to the `.mp3` files the page loads.
 
 The original ElevenLabs generator still works:
 

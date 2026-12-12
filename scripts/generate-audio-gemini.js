@@ -5,6 +5,16 @@
 //   export GEMINI_API_KEY=...            # never commit this; .env is gitignored
 //   node scripts/generate-audio-gemini.js                 # all chapters
 //   node scripts/generate-audio-gemini.js 04-temperature  # one or more chapter ids
+//   node scripts/generate-audio-gemini.js --force         # re-synthesize even if a .wav exists
+//
+// Each chapter's raw Gemini output is cached as audio/<id>.wav (gitignored).
+// Chapters that already have a .wav are not sent to the API again, so after a
+// failure you can simply re-run the same command: only the missing chapters
+// are generated, and every cached .wav is (re)converted to .mp3.
+//
+// The free tier allows only a few TTS requests per minute, so requests are
+// spaced out (GEMINI_TTS_DELAY_MS, default 21000) and a 429 is retried after
+// the delay the API asks for, up to 5 times.
 //
 // Optional env vars:
 //   GEMINI_TTS_MODEL  default gemini-3.8-flash-tts (or gemini-3.8-flash-lite-tts)
@@ -13,7 +23,7 @@
 //
 // Gemini returns 24 kHz mono 16-bit WAV. If ffmpeg is on PATH the WAV is
 // converted to audio/<id>.mp3 (what index.html loads); otherwise the WAV is
-// left in audio/ and you can convert it yourself.
+// left in audio/; install ffmpeg (macOS: brew install ffmpeg) and re-run.
 //
 // Docs: https://ai.google.dev/gemini-api/docs/generate-content/speech-generation
 // Requires Node 18+ (global fetch).
@@ -41,7 +51,11 @@ if (typeof fetch !== 'function') {
 var OUTPUT_DIR = path.join(__dirname, '..', 'audio');
 if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-var only = process.argv.slice(2);
+var DELAY_MS = Number(process.env.GEMINI_TTS_DELAY_MS || 21000);
+var MAX_RETRIES = 5;
+var args = process.argv.slice(2);
+var FORCE = args.indexOf('--force') !== -1;
+var only = args.filter(function(a) { return a.slice(0, 2) !== '--'; });
 var todo = only.length ? chapters.filter(function(c) { return only.indexOf(c.id) !== -1; }) : chapters;
 if (!todo.length) {
   console.error('No matching chapters. Ids: ' + chapters.map(function(c) { return c.id; }).join(', '));
@@ -63,7 +77,29 @@ function pcmToWav(pcm, sampleRate) {
   return Buffer.concat([h, pcm]);
 }
 
+function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+// Seconds the API asks us to wait, from RetryInfo ("37s") or the message text.
+function retryAfterMs(res, text) {
+  var m = text.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/) || text.match(/retry in (\d+(?:\.\d+)?)\s*s/i);
+  if (m) return Math.ceil(Number(m[1]) * 1000) + 1000;
+  var h = Number(res.headers.get('retry-after'));
+  return h > 0 ? h * 1000 : 0;
+}
+
 async function synth(chapter) {
+  for (var attempt = 0; ; attempt++) {
+    try { return await synthOnce(chapter); }
+    catch (e) {
+      if (e.status !== 429 || attempt >= MAX_RETRIES) throw e;
+      var wait = e.retryMs || Math.min(60000, DELAY_MS * Math.pow(2, attempt));
+      process.stdout.write('rate limited, waiting ' + Math.round(wait / 1000) + 's... ');
+      await sleep(wait);
+    }
+  }
+}
+
+async function synthOnce(chapter) {
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent';
   var body = {
     contents: [{ role: 'user', parts: [{ text: chapter.text, speech_metadata: { style: STYLE } }] }],
@@ -77,7 +113,13 @@ async function synth(chapter) {
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEY },
     body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 500));
+  if (!res.ok) {
+    var text = await res.text();
+    var err = new Error('HTTP ' + res.status + ': ' + text.slice(0, 500));
+    err.status = res.status;
+    err.retryMs = res.status === 429 ? retryAfterMs(res, text) : 0;
+    throw err;
+  }
   var json = await res.json();
   var part = json.candidates && json.candidates[0] && json.candidates[0].content &&
     (json.candidates[0].content.parts || []).find(function(p) { return p.inlineData && p.inlineData.data; });
@@ -97,18 +139,29 @@ async function synth(chapter) {
   console.log('Output: ' + OUTPUT_DIR + (ffmpeg ? ' (mp3 via ffmpeg)' : ' (wav; install ffmpeg for mp3)'));
   console.log('---');
   var failed = 0;
+  var lastRequest = 0;
   for (var i = 0; i < todo.length; i++) {
     var ch = todo[i];
-    process.stdout.write('Generating ' + ch.id + '... ');
+    var wavPath = path.join(OUTPUT_DIR, ch.id + '.wav');
+    var mp3Path = path.join(OUTPUT_DIR, ch.id + '.mp3');
+    process.stdout.write(ch.id + ': ');
     try {
-      var wav = await synth(ch);
-      var wavPath = path.join(OUTPUT_DIR, ch.id + '.wav');
-      fs.writeFileSync(wavPath, wav);
+      if (!FORCE && fs.existsSync(wavPath)) {
+        process.stdout.write('using cached wav... ');
+      } else {
+        var since = Date.now() - lastRequest;
+        if (lastRequest && since < DELAY_MS) {
+          process.stdout.write('pacing ' + Math.round((DELAY_MS - since) / 1000) + 's... ');
+          await sleep(DELAY_MS - since);
+        }
+        process.stdout.write('generating... ');
+        lastRequest = Date.now();
+        fs.writeFileSync(wavPath, await synth(ch));
+        lastRequest = Date.now();
+      }
       if (ffmpeg) {
-        var mp3Path = path.join(OUTPUT_DIR, ch.id + '.mp3');
         childProcess.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wavPath,
           '-codec:a', 'libmp3lame', '-b:a', '128k', '-ac', '1', mp3Path]);
-        fs.unlinkSync(wavPath);
         console.log('saved ' + path.basename(mp3Path) + ' (' + Math.round(fs.statSync(mp3Path).size / 1024) + ' KB)');
       } else {
         console.log('saved ' + path.basename(wavPath));
@@ -118,6 +171,7 @@ async function synth(chapter) {
       console.log('FAILED\n  ' + e.message);
     }
   }
-  console.log(failed ? '\n' + failed + ' chapter(s) failed.' : '\nAll chapters generated.');
+  if (failed) console.log('\n' + failed + ' chapter(s) failed. Re-run the same command to retry just those.');
+  else console.log(ffmpeg ? '\nAll chapters ready as mp3.' : '\nAll chapters saved as wav. Install ffmpeg and re-run to convert them to mp3 (no new API calls).');
   process.exit(failed ? 1 : 0);
 })();
