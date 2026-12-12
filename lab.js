@@ -214,7 +214,7 @@
     Rs.forEach(function (R) {
       el('line', { x1: xs(x0), y1: ys(x0 / R), x2: xs(x1), y2: ys(x1 / R), class: 'lab-iso' }, gr);
       var lx = Math.min(x1 - 0.2, y1 * R - 0.2), ly = lx / R;
-      if (ly > y0) txt('1:' + R, { x: xs(lx) - 3, y: ys(ly) - 4, class: 'lab-tick', 'text-anchor': 'end' }, gr);
+      if (ly > y0 && ly < y1 - (y1 - y0) * 0.1) txt('1:' + R, { x: xs(lx) - 3, y: ys(ly) - 4, class: 'lab-tick', 'text-anchor': 'end' }, gr);
     });
     // the four grinds for this method, joined
     var R = rEff(brew), pts = GRIND_NAMES.map(function (n, gi) {
@@ -331,7 +331,8 @@
     var N = 160, S = [];
     for (var i = 0; i <= N; i++) S.push(trace(brew, grind, i / N * T));
     var gMax = 0; S.forEach(function (s) { gMax = Math.max(gMax, s.inn, s.out); });
-    gMax = niceTicks(0, gMax * 1.08, 4).slice(-1)[0] || gMax;
+    var gt = niceTicks(0, gMax * 1.05, 4), gStep = gt[1] - gt[0];
+    gMax = Math.ceil(gMax * 1.05 / gStep) * gStep;
     var aLo = isEsp ? 0 : 60, aHi = isEsp ? 10 : 96;
     var xs = function (t) { return padL + t / T * pw; };
     var y1 = function (g) { return padT + h1 - g / gMax * h1; };
