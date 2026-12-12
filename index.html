@@ -929,16 +929,25 @@
   body.tour-active .chrome-mark { opacity: 0; pointer-events: none; }
   .chrome-mark:focus-visible { outline: 1.5px solid var(--primary); outline-offset: 4px; border-radius: 6px; }
 
-  .chrome-mark .mk-cup { fill: color-mix(in oklab, var(--primary) 16%, var(--bg)); stroke: var(--primary); stroke-width: 1.3; stroke-linejoin: round; }
+  .chrome-mark .mk-cup { fill: color-mix(in oklab, var(--primary) 10%, var(--bg)); stroke: none; }
+  .chrome-mark .mk-rim { fill: none; stroke: var(--primary); stroke-width: 1.3; stroke-linejoin: round; }
+  .chrome-mark .mk-coffee { fill: color-mix(in oklab, var(--primary) 62%, #2a160a); }
+  /* coffee level follows scroll progress: empty at the top, brimming at the bottom */
+  .chrome-mark .mk-pour { transform: translateY(calc((1 - var(--fill, 0)) * 11.4px)); transition: transform 280ms var(--ease-out); }
   .chrome-mark .mk-handle { fill: none; stroke: var(--primary); stroke-width: 1.3; stroke-linecap: round; }
   .chrome-mark .mk-crema { stroke: #C99400; stroke-width: 1.4; stroke-linecap: round; opacity: .8; }
-  .chrome-mark .mk-steam { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linecap: round; opacity: 0; animation: mkSteam 3.6s ease-in-out infinite; }
-  .chrome-mark .mk-s2 { animation-delay: 1.8s; }
+  .chrome-mark .mk-steam { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linecap: round; opacity: 0; }
+  /* steam only rises once the cup is full, at the bottom of the page */
+  .chrome-mark.full .mk-steam { animation: mkSteam 3.6s ease-in-out infinite; }
+  .chrome-mark.full .mk-s1 { animation-delay: 0s; }
+  .chrome-mark.full .mk-crema { animation: mkCrema 900ms var(--ease-out) 1; }
+  @keyframes mkCrema { 0% { opacity: .3; } 60% { opacity: 1; } 100% { opacity: .8; } }
+  .chrome-mark.full .mk-s2 { animation-delay: 1.2s; }
   @keyframes mkSteam { 0% { transform: translateY(2px); opacity: 0; } 30% { opacity: .75; } 100% { transform: translateY(-4px); opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     .chrome-mark, .chrome-mark * { animation: none !important; transition: none !important; }
-    .chrome-mark .mk-steam, .chrome-mark .mk-bub { opacity: .6; }
+    .chrome-mark.full .mk-steam { opacity: .6; }
   }
 
   /* DOCKED INSPECTOR: the readout sits beside the chart, tied to the selected band
@@ -960,6 +969,7 @@
   body.tour-active .phase-tooltip .zt-item, body.tour-active .phase-tooltip .zt-res { display: block; }
   body.inspector-open:not(.tour-active) .phase-tooltip { opacity: 0 !important; }
   @media (max-width: 700px) { .insp-leader, .insp-bracket { display: none; } }
+  .stat .v, .insp-metrics dd, .lab-readout, .insp-break { font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -3715,9 +3725,14 @@ tourChapters.forEach(function(ch) {
 (function () {
   var b = document.createElement('button'); b.className = 'chrome-mark'; b.type = 'button';
   b.setAttribute('aria-label', 'Back to top'); b.title = 'Back to top';
-  b.innerHTML = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true">      <path class="mk-steam mk-s1" d="M16 11 c-2 -2.5 2 -4 0 -7"/>      <path class="mk-steam mk-s2" d="M21 11 c-2 -2.5 2 -4 0 -7"/>      <path class="mk-cup" d="M10.5 13.5 h17 v4.5 a7 7 0 0 1 -7 7 h-3 a7 7 0 0 1 -7 -7 Z"/>      <path class="mk-handle" d="M27.5 15 h1.6 a2.6 2.6 0 0 1 0 5.2 h-2.2"/>      <path class="mk-crema" d="M12 14.6 h14"/>    </svg>';
+  b.innerHTML = '<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><defs><clipPath id="cupClip"><path d="M10.5 13.5 h17 v4.5 a7 7 0 0 1 -7 7 h-3 a7 7 0 0 1 -7 -7 Z"/></clipPath></defs><path class="mk-steam mk-s1" d="M16 11 c-2 -2.5 2 -4 0 -7"/><path class="mk-steam mk-s2" d="M21 11 c-2 -2.5 2 -4 0 -7"/><path class="mk-cup" d="M10.5 13.5 h17 v4.5 a7 7 0 0 1 -7 7 h-3 a7 7 0 0 1 -7 -7 Z"/><g clip-path="url(#cupClip)"><g class="mk-pour"><rect class="mk-coffee" x="9" y="14.6" width="20" height="12"/><path class="mk-crema" d="M9 14.6 h20"/></g></g><path class="mk-rim" d="M10.5 13.5 h17 v4.5 a7 7 0 0 1 -7 7 h-3 a7 7 0 0 1 -7 -7 Z"/><path class="mk-handle" d="M27.5 15 h1.6 a2.6 2.6 0 0 1 0 5.2 h-2.2"/></svg>';
   b.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   document.body.appendChild(b);
+  var raf = 0;
+  function lvl() { raf = 0; var m = document.documentElement.scrollHeight - innerHeight, f = m > 0 ? Math.min(1, Math.max(0, scrollY / m)) : 0;
+    b.style.setProperty('--fill', f.toFixed(3)); var full = f > 0.985; if (b.classList.contains('full') !== full) b.classList.toggle('full', full); }
+  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(lvl); }, { passive: true });
+  addEventListener('resize', lvl); lvl();
 })();
 </script>
 <script>
@@ -3759,6 +3774,100 @@ tourChapters.forEach(function(ch) {
   addEventListener('resize', function () { requestAnimationFrame(place); });
   var last = '';
   (function tick() { var k = typeof state !== 'undefined' ? [state.currentLevel, state.currentGrind, state.colLeft, state.cx, state.maxR].join() : ''; if (k !== last) { last = k; place(); } setTimeout(tick, 250); })();
+})();
+</script>
+<script>
+/* NUMBER ROLL-UPS: numbers count up when they first appear and roll between values
+   when the controls change. Formatting (decimals, commas, prefixes, units) is kept. */
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var NUM = /\d[\d,]*(?:\.\d+)?/g;
+  function nums(t) { var m, out = []; NUM.lastIndex = 0; while ((m = NUM.exec(t))) { var i = m.index, s = m[0]; if (i > 0 && t[i - 1] === '-' && (i < 2 || !/\d/.test(t[i - 2]))) { i--; s = '-' + s; } out.push({ i: i, s: s, v: parseFloat(s.replace(/,/g, '')), d: (s.split('.')[1] || '').length, c: s.indexOf(',') > -1, w: t[i - 1] === ':' ? s.length : 0 }); } return out; }
+  function fmt(v, d, c) { var s = v.toFixed(d); if (/^-0(\.0*)?$/.test(s)) s = s.slice(1); if (c) { var p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); s = p.join('.'); } return s; }
+  function texts(el) { var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), a = [], n; while ((n = w.nextNode())) if (/\d/.test(n.nodeValue)) a.push(n); return a; }
+  function pad(s, w) { while (s.length < w) s = '0' + s; return s; }
+  var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+  // Animate every number inside el from `from` values (array per text node, or 0) to what it shows now.
+  function roll(el, opts) {
+    if (reduce.matches || !el) return;
+    opts = opts || {};
+    var nodes = texts(el); if (!nodes.length) return;
+    var jobs = nodes.map(function (n, k) {
+      var target = n.nodeValue, tn = nums(target);
+      var fromVals = opts.from && opts.from[k] ? nums(opts.from[k]).map(function (x) { return x.v; }) : null;
+      if (fromVals && (fromVals.length !== tn.length || opts.from[k].replace(NUM, '#') !== target.replace(NUM, '#'))) fromVals = null;
+      return { n: n, target: target, tn: tn, from: tn.map(function (x, j) { return fromVals ? fromVals[j] : 0; }) };
+    }).filter(function (j) { return j.tn.length && j.tn.some(function (x, i) { return x.v !== j.from[i]; }); });
+    if (!jobs.length) return;
+    var id = (el.__rollId || 0) + 1; el.__rollId = id;
+    var dur = opts.dur || 800, delay = opts.delay || 0, t0 = null;
+    el.__rolling = true;
+    function frame(ts) {
+      if (el.__rollId !== id) return;
+      if (t0 === null) t0 = ts + delay;
+      var p = Math.max(0, Math.min(1, (ts - t0) / dur)), e = ease(p);
+      jobs.forEach(function (j) {
+        if (j.n.parentNode == null) return;
+        var out = '', last = 0;
+        j.tn.forEach(function (x, i) { out += j.target.slice(last, x.i) + pad(fmt(j.from[i] + (x.v - j.from[i]) * e, x.d, x.c), x.w); last = x.i + x.s.length; });
+        out += j.target.slice(last);
+        j.n.nodeValue = out;
+      });
+      el.__lastOut = texts(el).map(function (n) { return n.nodeValue; }).join('|');
+      if (p < 1) requestAnimationFrame(frame); else el.__rolling = false;
+    }
+    requestAnimationFrame(frame);
+  }
+  window.rollNumbers = roll;
+
+  // 1. Stat strip: count up on load (staggered), roll on change.
+  var stats = [].slice.call(document.querySelectorAll('.stat .v'));
+  stats.forEach(function (el, i) {
+    el.__stable = [el.textContent];
+    roll(el, { dur: 900, delay: 350 + i * 90 });
+    var timer = null, lastExt = 0;
+    new MutationObserver(function () {
+      if (texts(el).map(function (n) { return n.nodeValue; }).join('|') === el.__lastOut) return;
+      var now = performance.now(), before = el.__stable;
+      if (now - lastExt < 90) { lastExt = now; el.__rollId = (el.__rollId || 0) + 1; clearTimeout(timer); timer = setTimeout(function () { el.__stable = texts(el).map(function (n) { return n.nodeValue; }); }, 120); return; }
+      lastExt = now; clearTimeout(timer);
+      timer = setTimeout(function () {
+        var cur = texts(el).map(function (n) { return n.nodeValue; });
+        if (cur.join('|') === (before || []).join('|')) return;
+        el.__stable = cur;
+        roll(el, { from: before, dur: 650 });
+      }, 60);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+
+  // 2. Inspector: values roll in when it opens, and roll between values when it updates.
+  var box = document.getElementById('inspector');
+  if (box) {
+    var prev = {};
+    new MutationObserver(function (recs) {
+      if (!recs.some(function (r) { return r.type === 'childList' && r.target === box; })) return;
+      var opening = !box.__wasOpen; box.__wasOpen = box.classList.contains('open');
+      var rows = box.querySelectorAll('.insp-metrics > div, .insp-break li');
+      var next = {};
+      [].forEach.call(rows, function (row, i) {
+        var key = (row.querySelector('dt, span') || row).textContent.trim();
+        var dd = row.querySelector('dd, b, .insp-pct') || row.lastElementChild || row;
+        next[key] = texts(dd).map(function (n) { return n.nodeValue; });
+        roll(dd, { from: opening ? null : prev[key], dur: opening ? 750 : 550, delay: i * 45 });
+      });
+      prev = next;
+    }).observe(box, { childList: true });
+    new MutationObserver(function () { if (!box.classList.contains('open')) box.__wasOpen = false; }).observe(box, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // 3. Lab readouts: count up the first time each card scrolls into view.
+  [].forEach.call(document.querySelectorAll('.lab-card'), function (card) {
+    var done = false;
+    new MutationObserver(function () {
+      if (done || !card.classList.contains('in')) return; done = true;
+      [].forEach.call(card.querySelectorAll('.lab-readout'), function (r, i) { roll(r, { dur: 800, delay: 200 + i * 80 }); });
+    }).observe(card, { attributes: true, attributeFilter: ['class'] });
+  });
 })();
 </script>
 </body>
