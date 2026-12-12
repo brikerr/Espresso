@@ -834,6 +834,59 @@
   }
   .lab-row .lab-card:nth-child(2) { transition-delay: 120ms; }
   .lab-control-hit:hover + text { font-weight: 600; }
+  /* ============================================================
+     EDGES — hairlines with a little intent
+     · panels carry a faint accent at the top-left corner that fades
+       into the neutral border (light falls from one direction)
+     · hover / keyboard focus warms the edge; a pinned chart holds it
+     · modelled content is fenced with a dashed rule
+     ============================================================ */
+  @property --edge-a { syntax: '<color>'; inherits: true; initial-value: transparent; }
+  @property --edge-b { syntax: '<color>'; inherits: true; initial-value: transparent; }
+  :root { --edge-hi: rgba(255,255,255,0.9); --edge-shadow: 0 1px 2px rgba(20,30,40,0.04); }
+  [data-theme="dark"] { --edge-hi: rgba(255,255,255,0.045); --edge-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+
+  .lab-card, .controls, .inspector { position: relative; border-color: transparent !important; }
+  .inspector { position: absolute; }
+  .lab-card, .controls, .inspector {
+    --edge-a: color-mix(in oklab, var(--primary) 55%, var(--border));
+    --edge-b: var(--border);
+    transition: --edge-a 320ms var(--ease-out), --edge-b 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+  }
+  .lab-card { box-shadow: inset 0 1px 0 var(--edge-hi), var(--edge-shadow); }
+  .lab-card::before, .controls::before, .inspector::before {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(160deg, var(--edge-a) 0%, var(--border) 38%, var(--border) 70%, var(--edge-b) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .lab-card:hover, .lab-card:focus-within, .controls:hover, .controls:focus-within {
+    --edge-a: var(--primary);
+    --edge-b: var(--border-hover);
+  }
+  .controls:hover, .controls:focus-within { --edge-a: color-mix(in oklab, var(--primary) 70%, var(--border)); --edge-b: var(--border); }
+  .lab-card:has(.lab-pinned) {
+    --edge-a: var(--primary);
+    --edge-b: color-mix(in oklab, var(--primary) 30%, var(--border));
+    box-shadow: inset 0 1px 0 var(--edge-hi), 0 0 0 3px color-mix(in oklab, var(--primary) 7%, transparent);
+  }
+  /* section rule fades out at both ends instead of hitting the page edge */
+  .lab { border-top: 0 !important; position: relative; }
+  .lab::before {
+    content: ''; position: absolute; top: 0; left: 40px; right: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-hover) 18%, var(--border-hover) 82%, transparent);
+  }
+  /* modelled, not measured: dashed fence */
+  .lab-notes { border-top: 1px dashed var(--border-hover); padding-top: 20px; }
+  .lab-notes::before {
+    content: 'Modelled'; display: inline-block; margin-right: 10px; padding: 1px 6px;
+    font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-secondary); border: 1px dashed var(--border-hover); border-radius: 3px; vertical-align: 1px;
+  }
+  .lab-card :focus-visible, .controls :focus-visible { outline: 1.5px solid var(--primary); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .lab-card, .controls, .inspector { transition: none; }
+  }
 </style>
 </head>
 <body>
