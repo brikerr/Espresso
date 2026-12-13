@@ -15,13 +15,25 @@ var RIPE=['#8FA65A','#C9B25A','#D88A3A','#B03A2A'];
 var ROAST=['#9EAA6A','#D7B46A','#B57A3A','#7A4524','#3E2213'];
 var STREAM=['#2E160A','#6A3416','#A8692F','#D9B474'];
 var STREAM_D=['#8A5A34','#A8692F','#C98A4A','#E8C88A'];
+var Q=.32; // isometric squash: a circle of radius r reads as an ellipse r × r·Q
+function E(cx,cy,rx,ry){return 'M'+(cx-rx)+','+cy+' A'+rx+','+ry+' 0 1 0 '+(cx+rx)+','+cy+' A'+rx+','+ry+' 0 1 0 '+(cx-rx)+','+cy+' Z';}
+function FR(cx,cy,rx,ry){return 'M'+(cx-rx)+','+cy+' A'+rx+','+ry+' 0 0 0 '+(cx+rx)+','+cy;}
+function BK(cx,cy,rx,ry){return 'M'+(cx-rx)+','+cy+' A'+rx+','+ry+' 0 0 1 '+(cx+rx)+','+cy;}
+// a vertical solid (cylinder or frustum): ghost body, back rim hairline, front rim (optionally key)
+function solid(cx,y0,r0,y1,r1,par,o){o=o||{};var g=el('g',{},par);
+ el('path',{class:'d',d:BK(cx,y1,r1,r1*Q),'stroke-dasharray':'2 3'},g);
+ var body=el('path',{class:'c',d:'M'+(cx-r0)+','+y0+' L'+(cx-r1)+','+y1+' A'+r1+','+(r1*Q)+' 0 0 0 '+(cx+r1)+','+y1+' L'+(cx+r0)+','+y0+' A'+r0+','+(r0*Q)+' 0 0 1 '+(cx-r0)+','+y0+' Z',fill:o.fill||'var(--story-ghost)'},g);
+ if(o.top!==false)el('path',{class:'c',d:E(cx,y0,r0,r0*Q),fill:o.topFill||'var(--story-ghost)'},g);
+ if(o.rim)el('path',{class:'d',d:E(cx,y0+.6,r0-o.rim,(r0-o.rim)*Q)},g);
+ if(o.key)el('path',{class:'k',d:FR(cx,y0,r0,r0*Q)},g);
+ return g;}
 var rnd=(function(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};})(42);
 
 // ---------- branch (farm) ----------
 var branch=el('g',{});
 el('path',{class:'c',d:'M-20,120 C60,104 140,112 200,124 C260,136 340,128 420,104'},branch);
 function leaf(x,y,ang,L,W,par){var g=el('g',{transform:'translate('+x+','+y+') rotate('+ang+')'},par);
- el('path',{class:'c',d:'M0,0 Q'+(L*.45)+','+W+' '+L+',0 Q'+(L*.45)+','+(-W)+' 0,0 Z',fill:'rgba(74,44,26,.05)'},g);
+ el('path',{class:'c',d:'M0,0 Q'+(L*.45)+','+W+' '+L+',0 Q'+(L*.45)+','+(-W)+' 0,0 Z',fill:'var(--story-ghost)'},g);
  el('path',{class:'d',d:'M4,0 L'+(L-6)+',0'},g);return g;}
 var leaves=[[70,111,-125,58,15],[92,112,118,62,15],[270,132,-62,58,15],[292,131,64,64,16],[352,121,-40,48,13],[30,116,150,46,12],[150,116,-100,40,11]].map(function(a){return leaf(a[0],a[1],a[2],a[3],a[4],branch);});
 var cl=[[176,152,13,.85],[214,160,13,.95],[226,140,12,.6],[186,176,12,.3]];
@@ -30,7 +42,8 @@ el('path',{class:'d',d:'M200,126 L200,186'},branch);
 
 // ---------- hero cherry -> section ----------
 var cherry=el('g',{});
-var skinL=el('path',{class:'c',d:'M0,-1 A1,1 0 0 0 0,1'},cherry), skinR=el('path',{class:'c',d:'M0,-1 A1,1 0 0 1 0,1'},cherry);
+var skinL=el('path',{class:'k',d:'M0,-1 A1,1 0 0 0 0,1'},cherry), skinR=el('path',{class:'k',d:'M0,-1 A1,1 0 0 1 0,1'},cherry);
+var shade=el('path',{d:'M.62,-.78 A1,1 0 0 1 -.78,.62 A1.15,1.15 0 0 0 .62,-.78 Z',fill:'#000',opacity:.12,stroke:'none'},cherry);
 var skinFill=el('circle',{cx:0,cy:0,r:1,stroke:'none'},cherry);
 cherry.insertBefore(skinFill,cherry.firstChild);
 var navel=el('circle',{class:'d',cx:.35,cy:.45,r:.1},cherry);
@@ -39,8 +52,8 @@ var parch=el('ellipse',{class:'d',cx:0,cy:0,rx:.66,ry:.74,'stroke-dasharray':'2 
 
 // ---------- beans ----------
 var beans=[];
-function makeBean(side){var g=el('g',{});var body=el('ellipse',{class:'c',cx:0,cy:0,rx:22,ry:40},g);
- var cr=el('path',{class:'d',d:'M0,-33 C-8,-12 8,12 0,33'},g);var crack=el('path',{class:'c',d:'M-5,-6 L2,-1 L-3,5 L4,10',opacity:0},g);return {g:g,body:body,crack:crack,side:side};}
+function makeBean(side){var g=el('g',{});var sideF=el('ellipse',{cx:2.5,cy:3.5,rx:22,ry:40,stroke:'none'},g);var body=el('ellipse',{class:'k',cx:0,cy:0,rx:22,ry:40},g);
+ var cr=el('path',{class:'d',d:'M0,-33 C-8,-12 8,12 0,33'},g);var crack=el('path',{class:'c',d:'M-5,-6 L2,-1 L-3,5 L4,10',opacity:0},g);return {g:g,body:body,sideF:sideF,crack:crack,side:side};}
 beans.push(makeBean(-1));beans.push(makeBean(1));
 var labels=el('g',{});
 function lab(x,y,t,x2,y2){var g=el('g',{opacity:0},labels);el('path',{class:'d',d:'M'+x2+','+y2+' L'+(x-4)+','+(y-3)},g);el('text',{class:'lbl',x:x,y:y},g).textContent=t;return g;}
@@ -49,40 +62,71 @@ var lCrack=lab(296,170,'first crack · 196 °C',248,186);
 
 // ---------- grinder particles, basket, tamper ----------
 var basket=el('g',{opacity:0});
-el('path',{class:'c',d:'M128,330 L272,330 L264,378 C263,383 260,386 255,386 L145,386 C140,386 137,383 136,378 Z',fill:'rgba(74,44,26,.04)'},basket);
-el('path',{class:'c',d:'M110,330 L128,330 M272,330 L332,330 L332,338 L274,338'},basket);
-el('path',{class:'c',d:'M186,386 L186,398 L214,398 L214,386 M192,398 L189,408 M208,398 L211,408'},basket);
-var puckFill=el('path',{d:'M134,352 L266,352 L262,378 C261,382 259,384 255,384 L145,384 C141,384 139,382 138,378 Z',fill:'#5A3418',opacity:0},basket);
-var lPuck=lab(296,364,'18 g · 9 bar',258,362); basket.appendChild(lPuck);
+// portafilter handle along the iso x axis, then the basket as a frustum, then the spout
+el('path',{class:'c',d:'M262,338 L338,362 L338,369 L262,345 Z M338,362 L346,359 L346,366 L338,369 M262,338 L270,335 L346,359',fill:'var(--story-ghost)'},basket);
+solid(200,330,72,376,60,basket,{rim:4});
+solid(200,396,15,406,11,basket,{});
+el('path',{class:'c',d:'M192,408 L190,414 M208,408 L210,414'},basket);
+var puckG=el('g',{opacity:0},basket);
+el('path',{d:'M133,354 L139,374 A61,19.5 0 0 0 261,374 L267,354 Z',fill:'#59381F',stroke:'none'},puckG);
+el('path',{d:E(200,354,67,21.4),fill:'#7E5434',stroke:'none'},puckG);
+el('path',{class:'k',d:FR(200,354,67,21.4)},puckG);
+var puckDots=[];for(var q=0;q<46;q++){var qa=rnd()*6.283,qr=Math.sqrt(rnd())*.9;puckDots.push(el('circle',{cx:(200+Math.cos(qa)*qr*62).toFixed(1),cy:(354+Math.sin(qa)*qr*19).toFixed(1),r:(.5+rnd()*.9).toFixed(2),fill:'#2A170C',opacity:.55},puckG));}
+var puckFill=puckG;
+var lPuck=lab(286,398,'18 g · 9 bar',250,376); basket.appendChild(lPuck);
 var parts=[];var NP=170;
-for(var i=0;i<NP;i++){var big=rnd()<.42, r=big?lerp(2.2,3.6,rnd()):lerp(.7,1.3,rnd());
+for(var i=0;i<NP;i++){var big=rnd()<.42, r=big?lerp(1.8,3,rnd()):lerp(.6,1.1,rnd());
  var side=i%2?1:-1, a=rnd()*Math.PI*2, rr=Math.sqrt(rnd());
  var sx=200+side*26+Math.cos(a)*rr*20, sy=196+Math.sin(a)*rr*38;
- var bx=lerp(140,260,rnd()), by=lerp(356,382,rnd());
+ var pa=rnd()*6.283, pr=Math.sqrt(rnd()), bx=200+Math.cos(pa)*pr*62, by=354+Math.sin(pa)*pr*19-(1-pr)*9;
  var p=el('circle',{cx:sx,cy:sy,r:r,fill:'#3E2213',opacity:0});
- parts.push({e:p,sx:sx,sy:sy,bx:bx,by:by,ty:lerp(358,383,(by-356)/26),d:rnd()*.5,big:big});}
+ parts.push({e:p,sx:sx,sy:sy,bx:bx,by:by,ty:by+(1-pr)*9,d:rnd()*.5,big:big});}
 var tamper=el('g',{opacity:0});
-el('path',{class:'c',d:'M140,0 L260,0 L260,8 L140,8 Z',fill:'rgba(74,44,26,.06)'},tamper);
-el('path',{class:'c',d:'M190,0 L194,-30 C186,-38 186,-56 200,-60 C214,-56 214,-38 206,-30 L210,0'},tamper);
-
+solid(200,0,66,8,66,tamper,{});
+el('path',{class:'c',d:'M191,-21 C190,-30 181,-36 181,-48 C181,-58 190,-64 200,-64 C210,-64 219,-58 219,-48 C219,-36 210,-30 209,-21 Z',fill:'var(--story-ghost)'},tamper);
+el('path',{class:'d',d:'M205,-60 C210,-52 210,-40 205,-24 M210,-56 C214,-48 214,-40 211,-28'},tamper);
+el('path',{class:'d',d:E(200,-64,9,3)},tamper);
 // ---------- shot: group head, water, stream, cup ----------
 var head=el('g',{opacity:0});
-el('path',{class:'c',d:'M118,296 L282,296 L282,318 L118,318 Z',fill:'rgba(74,44,26,.05)'},head);
-el('path',{class:'d',d:'M126,324 L274,324','stroke-dasharray':'2 4'},head);
-var water=[];for(var w=0;w<9;w++){water.push(el('path',{class:'d',d:'M'+(146+w*13.5)+',328 L'+(146+w*13.5)+',350','stroke-dasharray':'3 5',opacity:0}));}
+solid(200,252,80,276,80,head,{rim:12});
+el('path',{class:'d',d:E(200,252,24,24*Q)},head);
+var dots='';for(var gx=-64;gx<=64;gx+=9)for(var gy=-18;gy<=18;gy+=4.5){if((gx/68)*(gx/68)+(gy/21.8)*(gy/21.8)<.8)dots+='M'+(200+gx)+','+(276+gy)+' h.01 ';}
+el('path',{d:dots,stroke:'var(--story-hair)','stroke-width':1.4,'stroke-linecap':'round'},head);
+var water=[];for(var w=0;w<9;w++){var wx=146+w*13.5;water.push(el('path',{class:'d',d:'M'+wx+','+(300+Math.abs(wx-200)*.1)+' L'+wx+','+(324+Math.abs(wx-200)*.1),'stroke-dasharray':'3 5',opacity:0,stroke:'#6F93A6'}));}
 var stream1=el('path',{d:'',fill:'#2E160A'}), stream2=el('path',{d:'',fill:'#2E160A'});
 var cup=el('g',{opacity:0});
+// saucer, then the coffee body seen through the porcelain, the porcelain, and the crema seen through the mouth
+el('path',{class:'c',d:E(200,508,74,74*Q),fill:'var(--story-ghost)'},cup);
+el('path',{class:'d',d:FR(200,511,74,74*Q)},cup);
+el('path',{class:'d',d:E(200,507,36,36*Q)},cup);
+el('path',{class:'d',d:BK(200,500,30,30*Q),'stroke-dasharray':'2 3'},cup);
 var cupLiquid=el('path',{d:'',fill:'#3A1E10'},cup);
-var crema=el('path',{d:'',fill:'#C98A2B',opacity:0},cup);
-el('path',{class:'c',d:'M160,450 L240,450 L236,488 C235,500 225,508 212,508 L188,508 C175,508 165,500 164,488 Z'},cup);
-el('path',{class:'c',d:'M237,462 C252,462 256,474 250,482 C246,488 238,488 235,486'},cup);
-el('path',{class:'c',d:'M130,516 C150,522 250,522 270,516 M140,513 L260,513'},cup);
-var bubbles=[];for(var b=0;b<14;b++){bubbles.push(el('circle',{class:'d',cx:lerp(166,234,rnd()),cy:0,r:lerp(.6,1.4,rnd()),opacity:0},cup));}
+el('path',{class:'c',d:'M158,448 L170,500 A30,9.6 0 0 0 230,500 L242,448 A42,13.4 0 0 1 158,448 Z',fill:'var(--story-glass)'},cup);
+var mouthId='storyMouth';var cp=el('clipPath',{id:mouthId},cup);el('path',{d:E(200,448.6,38.6,38.6*Q)},cp);
+var surf=el('g',{'clip-path':'url(#'+mouthId+')'},cup);
+var inner=el('path',{d:E(200,448.6,38.6,38.6*Q),fill:'var(--story-ghost)',stroke:'none'},surf);
+var crema=el('path',{d:'',fill:'#C98A2B',opacity:0},surf);
+var stripes=el('path',{d:'',fill:'none',stroke:'#7A4A1C','stroke-width':.6,opacity:0,'vector-effect':'non-scaling-stroke'},surf);
+var cremaKey=el('path',{class:'k',d:'',opacity:0},surf);
+el('path',{class:'c',d:'M158,448 L170,500 A30,9.6 0 0 0 230,500 L242,448'},cup);
+el('path',{class:'c',d:E(200,448,42,42*Q)},cup);
+el('path',{class:'d',d:E(200,448.6,38.6,38.6*Q)},cup);
+el('path',{class:'c',d:'M241,456 C262,452 264,480 235,486 M240,463 C254,462 254,476 236,479',fill:'none'},cup);
+var bubbles=[];for(var b=0;b<22;b++){var ba=rnd()*6.283,bu=.55+.4*Math.sqrt(rnd());bubbles.push({e:el('circle',{cx:0,cy:0,r:lerp(.5,1.6,rnd()*rnd()).toFixed(2),fill:'none',stroke:'#6A3E16','stroke-width':.5,opacity:0},surf),c:Math.cos(ba)*bu,s:Math.sin(ba)*bu});}
 var steam=el('g',{opacity:0},cup);
 [[186,0],[200,.4],[214,.8]].forEach(function(s){el('path',{d:'M'+s[0]+',440 C'+(s[0]-5)+',430 '+(s[0]+5)+',422 '+s[0]+',410',class:'d st-steam',style:'animation-delay:'+s[1]+'s'},steam);});
 var lStream=lab(262,416,'',212,412);
 
 
+// the liquid as a level L: the body (seen through porcelain) and its surface ellipse
+function cupR(L){return lerp(42,30,(L-448)/52)-3.6;}
+function setCup(L,cr){var r=cupR(L),ry=r*Q;
+ cupLiquid.setAttribute('d','M'+(200-r)+','+L+' L173,498 A27,8.6 0 0 0 227,498 L'+(200+r)+','+L+' A'+r+','+ry+' 0 0 0 '+(200-r)+','+L+' Z');
+ crema.setAttribute('d',E(200,L,r,ry));cremaKey.setAttribute('d',FR(200,L,r,ry));
+ // tiger striping: soft rings that drift toward the far wall, as crema does in a fresh cup
+ var sd='';for(var k=1;k<5;k++){var rr=r*(1-k*.17);sd+=BK(200+k*1.2,L-k*ry*.12,rr,rr*Q)+' ';}stripes.setAttribute('d',sd);
+ bubbles.forEach(function(b){b.e.setAttribute('cx',(200+b.c*r).toFixed(1));b.e.setAttribute('cy',(L+b.s*ry).toFixed(1));});
+ return r;}
 // ---------- chapters / clock ----------
 var CH=[[0,'The farm'],[.16,'Processing'],[.3,'The roast'],[.45,'The grind'],[.55,'The tamp'],[.62,'The shot'],[.9,'The cup']];
 var chapEl=document.getElementById('storyChap'),timeEl=document.getElementById('storyTime'),prog=document.getElementById('storyProg'),ro=document.getElementById('storyReadout');
@@ -108,7 +152,7 @@ function render(T){
  skinL.setAttribute('transform','translate('+(-open*.5)+',0) rotate('+(-open*25)+')');
  skinR.setAttribute('transform','translate('+(open*.5)+',0) rotate('+(open*25)+')');
  [skinL,skinR].forEach(function(s){s.setAttribute('opacity',1-ramp(t,.25,.31));});
- skinFill.setAttribute('opacity',1-open);navel.setAttribute('opacity',.5*(1-ramp(t,.17,.2)));
+ skinFill.setAttribute('opacity',1-open);shade.setAttribute('opacity',.12*(1-open));navel.setAttribute('opacity',.5*(1-ramp(t,.17,.2)));
  pulp.setAttribute('opacity',.5*ramp(t,.18,.21)*(1-ramp(t,.27,.31)));
  parch.setAttribute('opacity',.5*ramp(t,.19,.22)*(1-ramp(t,.29,.32)));
  
@@ -125,7 +169,7 @@ function render(T){
   var sc=lerp(.82,1,seedsIn)*swell*lerp(1,.96,shatter);
   b.g.setAttribute('transform','translate('+bx+',196) rotate('+tilt+') scale('+sc*0.72+','+sc+')');
   b.g.setAttribute('opacity',seedsIn*(1-shatter));
-  b.body.setAttribute('fill',mix(ROAST,roast));b.body.setAttribute('fill-opacity',lerp(.28,.75,roast));
+  b.body.setAttribute('fill',mix(ROAST,roast));b.body.setAttribute('fill-opacity',lerp(.55,1,roast));b.sideF.setAttribute('fill',mix(ROAST,Math.min(1,roast+.25)));b.sideF.setAttribute('opacity',lerp(.5,1,roast)*.9);
   b.crack.setAttribute('opacity',ramp(t,.4,.41)*(1-shatter));
  });
  lCrack.setAttribute('opacity',ramp(t,.4,.41)*(1-ramp(t,.435,.45)));
@@ -139,28 +183,28 @@ function render(T){
   p.e.setAttribute('cx',x.toFixed(1));p.e.setAttribute('cy',y.toFixed(1));
   p.e.setAttribute('fill',dark?'#C9A27A':'#3E2213');p.e.setAttribute('opacity',ramp(t,.445,.455)*(1-ramp(t,.585,.6))*(p.big?.85:.6));
  });
- puckFill.setAttribute('opacity',ramp(t,.575,.6)*lerp(.55,.85,ramp(t,.62,.9)));
+ puckFill.setAttribute('opacity',ramp(t,.575,.6));
  lPuck.setAttribute('opacity',ramp(t,.58,.6)*(1-ramp(t,.66,.68)));
  // tamper
  tamper.setAttribute('opacity',ramp(t,.53,.55)*(1-ramp(t,.6,.62)));
- tamper.setAttribute('transform','translate(0,'+(lerp(250,344,tampT)-lift*60)+')');
+ tamper.setAttribute('transform','translate(0,'+(lerp(250,346,tampT)-lift*60)+')');
  // shot
  var shot=ramp(t,.64,.92), sec=shot*30;
  head.setAttribute('opacity',ramp(t,.6,.63)*(1-ramp(t,.93,.97)));
  water.forEach(function(w,i){w.setAttribute('opacity',ramp(t,.64,.66)*(1-ramp(t,.9,.93))*.5);w.setAttribute('stroke-dashoffset',-(t*900+i*3)%8);});
  cup.setAttribute('opacity',ramp(t,.58,.63));
  var flow=ramp(t,.68,.71)*(1-ramp(t,.9,.92));
- var lvl=lerp(507,472,ease(ramp(t,.69,.92)));
+ var lvl=lerp(498,466,ease(ramp(t,.69,.92)));
  var sc=mix(dark?STREAM_D:STREAM,ramp(t,.68,.9));
  var w=lerp(.4,1.5,flow);
- stream1.setAttribute('d',flow>0?streamPath(189,410,lerp(410,lvl,Math.min(1,flow*1.4)),w):'');
- stream2.setAttribute('d',flow>0?streamPath(211,410,lerp(410,lvl,Math.min(1,flow*1.4)),w):'');
+ stream1.setAttribute('d',flow>0?streamPath(190,414,lerp(414,lvl,Math.min(1,flow*1.4)),w):'');
+ stream2.setAttribute('d',flow>0?streamPath(210,414,lerp(414,lvl,Math.min(1,flow*1.4)),w):'');
  stream1.setAttribute('fill',sc);stream2.setAttribute('fill',sc);
- cupLiquid.setAttribute('d','M'+lerp(164,160,(507-lvl)/45)+','+lvl+' L'+lerp(236,240,(507-lvl)/45)+','+lvl+' L236,488 C235,500 225,508 212,508 L188,508 C175,508 165,500 164,488 Z');
- cupLiquid.setAttribute('opacity',ramp(t,.69,.7)*.85);cupLiquid.setAttribute('fill',dark?'#6A3E22':'#3A1E10');
- var cr=ramp(t,.8,.97);crema.setAttribute('opacity',cr*.9);
- crema.setAttribute('d','M161,'+lvl+' L239,'+lvl+' L238.6,'+(lvl+lerp(1,8,cr))+' L161.4,'+(lvl+lerp(1,8,cr))+' Z');
- bubbles.forEach(function(b,i){b.setAttribute('cy',(lvl+2+(i%3)*2).toFixed(1));b.setAttribute('opacity',ramp(t,.86+i*.004,.9+i*.004)*.8);});
+ setCup(lvl);
+ cupLiquid.setAttribute('opacity',ramp(t,.69,.7)*.9);cupLiquid.setAttribute('fill',dark?'#6A3E22':'#3A1E10');
+ var cr=ramp(t,.8,.97);crema.setAttribute('opacity',ramp(t,.69,.7));crema.setAttribute('fill',mix(dark?['#6A3E22','#C98A2B']:['#3A1E10','#C98A2B'],cr));
+ cremaKey.setAttribute('opacity',ramp(t,.86,.9));stripes.setAttribute('opacity',.35*ramp(t,.86,.92));
+ bubbles.forEach(function(b,i){b.e.setAttribute('opacity',ramp(t,.86+i*.003,.9+i*.003)*.75);});
  steam.setAttribute('opacity',ramp(t,.95,.99));
  lStream.setAttribute('opacity',flow>0?.9:0);
  lStream.querySelector('text').textContent=sec<10?'acids · caffeine':(sec<20?'sugars · body':'bitters');
@@ -208,12 +252,8 @@ function renderFlood(T){
  ro.style.opacity=1-ramp(T,.85,.88);
  // stage 1: the level rises to the brim, the liquid turns opaque and the crema thickens
  if(f1>0&&MODE==='fill'){
-  var lv=lerp(472,450.5,ease(f1));
-  cupLiquid.setAttribute('d','M'+lerp(164,160,(507-lv)/45)+','+lv+' L'+lerp(236,240,(507-lv)/45)+','+lv+' L236,488 C235,500 225,508 212,508 L188,508 C175,508 165,500 164,488 Z');
-  cupLiquid.setAttribute('opacity',lerp(.85,1,f1));
-  crema.setAttribute('opacity',lerp(.9,1,f1));
-  crema.setAttribute('d','M160.2,'+lv+' L239.8,'+lv+' L239.4,'+(lv+8)+' L160.6,'+(lv+8)+' Z');
-  bubbles.forEach(function(bb,i){bb.setAttribute('cy',(lv+2+(i%3)*2).toFixed(1));});
+  var lv=lerp(466,450,ease(f1));setCup(lv);
+  cupLiquid.setAttribute('opacity',lerp(.9,1,f1));
  }
  var cr=crema.getBoundingClientRect();
  e.x=cr.left+cr.width/2;e.y=cr.top+cr.height/2;e.r=Math.max(10,cr.width/2);e.f=MODE==='fill'?0:ramp(T,.85,.985);e.tb=tb;e.mode=MODE;
@@ -222,18 +262,18 @@ function renderFlood(T){
  // the cup's line-art stays (hairline at any zoom) until the coffee has passed beyond it.
  if(f2<=0){
   sceneEl.style.transform='';sceneEl.style.visibility='';root.classList.remove('diving');
-  var lr=cupLiquid.getBoundingClientRect(),sr=sceneEl.getBoundingClientRect();
-  if(lr.width>2&&sr.width>2)zoomFrom={ox:(lr.left+lr.width/2-sr.left),oy:(lr.top+lr.height*.62-sr.top),w:lr.width,h:lr.height,cx:lr.left+lr.width/2,cy:lr.top+lr.height*.62};
+  var lr=crema.getBoundingClientRect(),sr=sceneEl.getBoundingClientRect();
+  if(lr.width>2&&sr.width>2)zoomFrom={ox:(lr.left+lr.width/2-sr.left),oy:(lr.top+lr.height/2-sr.top),w:lr.width,h:lr.height,cx:lr.left+lr.width/2,cy:lr.top+lr.height/2};
  }else if(zoomFrom){
-  var g=ease(f2),K=1.3*Math.max(vw/zoomFrom.w,vh/(zoomFrom.h*.62)),k=Math.exp(Math.log(K)*g);
+  var g=ease(f2),K=1.25*Math.max(vw/zoomFrom.w,vh/zoomFrom.h),k=Math.exp(Math.log(K)*g);
   var dx=(vw/2-zoomFrom.cx)*g,dy=(vh/2-zoomFrom.cy)*g;
   root.classList.add('diving');
   // once the backing is opaque the zoomed drawing is hidden, so it can never spill over the lab below
   sceneEl.style.visibility=f2>=.97?'hidden':'';
   sceneEl.style.transformOrigin=zoomFrom.ox+'px '+zoomFrom.oy+'px';
   sceneEl.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+k.toFixed(3)+')';
-  cupLiquid.setAttribute('fill',rgbL(dark?CUPD:CUPL,END_C,ramp(f2,.2,.9)));
-  bubbles.forEach(function(bb){bb.setAttribute('opacity',(.8*(1-ramp(f2,0,.3))).toFixed(3));});
+  crema.setAttribute('fill',rgbL([201,138,43],END_C,ramp(f2,.15,.85)));cremaKey.setAttribute('opacity',1-ramp(f2,0,.4));stripes.setAttribute('opacity',.35*(1-ramp(f2,.2,.6)));
+  bubbles.forEach(function(bb){bb.e.setAttribute('opacity',(.75*(1-ramp(f2,0,.3))).toFixed(3));});
   steam.setAttribute('opacity',1-ramp(f2,0,.25));
  }
  // a flat coffee backing takes over once the screen is all coffee; it is the lab's own top colour, so
