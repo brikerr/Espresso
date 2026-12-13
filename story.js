@@ -69,7 +69,10 @@ el('path',{class:'c',d:'M192,408 L190,414 M208,408 L210,414'},basket);
 var puckG=el('g',{opacity:0},basket);
 el('path',{d:'M137,354 L142,374 A58,18.6 0 0 0 258,374 L263,354 Z',fill:'#59381F',stroke:'none'},puckG);
 el('path',{d:E(200,354,63,20.2),fill:'#7E5434',stroke:'none'},puckG);
-el('path',{class:'k',d:FR(200,354,63,20.2)},puckG);
+// one clean cylinder outline: the top's far rim, both sides and the bottom's front arc; the top's
+// near rim is a thin lighter edge, so nothing sticks out past the silhouette
+el('path',{class:'c',d:BK(200,354,63,20.2)+' L258,374 A58,18.6 0 0 1 142,374 Z',fill:'none'},puckG);
+el('path',{d:FR(200,354,63,20.2),fill:'none',stroke:'#A87850','stroke-width':1,'vector-effect':'non-scaling-stroke'},puckG);
 var puckDots=[];for(var q=0;q<46;q++){var qa=rnd()*6.283,qr=Math.sqrt(rnd())*.9;puckDots.push(el('circle',{cx:(200+Math.cos(qa)*qr*59).toFixed(1),cy:(354+Math.sin(qa)*qr*18.5).toFixed(1),r:(.5+rnd()*.9).toFixed(2),fill:'#2A170C',opacity:.55},puckG));}
 var puckFill=puckG;
 // the basket's front wall, drawn again over the puck so the coffee reads as sitting inside it
