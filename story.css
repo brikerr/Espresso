@@ -31,8 +31,16 @@
 .story-progress i { position: absolute; left: 0; top: -1px; height: 3px; border-radius: 2px; background: var(--story-ink); width: 0; }
 #storyScene { width: min(100%, 70vh); height: auto; overflow: visible; }
 #storyScene .c:not([fill]), #storyScene .d:not([fill]) { fill: none; }
-#storyScene .c, #storyScene .d { stroke: var(--story-ink); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-#storyScene .d:not([opacity]) { opacity: .5; }
+/* line hierarchy (isometric study v2): grey hairlines for construction and edges, one heavy ink stroke (.k)
+   only on the plane the chapter is about; solids are translucent ghosts, coffee is the only colour */
+#story { --story-hair: #8E8379; --story-ghost: rgba(255,253,248,.62); --story-glass: rgba(255,253,248,.12); }
+[data-theme="dark"] #story { --story-hair: #8C7C6C; --story-ghost: rgba(40,30,22,.62); --story-glass: rgba(40,30,22,.25); }
+#storyScene .k:not([fill]) { fill: none; }
+#storyScene .c, #storyScene .d, #storyScene .k { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#storyScene .c { stroke: var(--story-hair); stroke-width: .9; }
+#storyScene .d { stroke: var(--story-hair); stroke-width: .6; }
+#storyScene .k { stroke: var(--story-ink); stroke-width: 2; }
+#storyScene .d:not([opacity]) { opacity: .85; }
 #storyScene .lbl { font-family: var(--font-mono); font-size: 8.5px; fill: var(--story-ink); opacity: .75; letter-spacing: .3px; }
 #storyScene .st-steam { transform-box: fill-box; animation: storySteam 3.6s ease-in-out infinite; }
 @keyframes storySteam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-10px); opacity: 0; } }
