@@ -196,17 +196,54 @@ var MODE=(/[?&]ending=spill\b/.test(location.search))?'spill':'fill';root.setAtt
 var flood=document.createElement('div');flood.className='story-flood';flood.setAttribute('aria-hidden','true');
 root.appendChild(flood);
 var sceneEl=document.getElementById('storyScene');
+// FILL: the coffee already in the cup is what fills the screen. First it rises to the brim (in the
+// drawing), then the same liquid, crema and all, spreads past the cup until it is the whole screen.
+// One DOM layer does this with or without WebGL, so every browser sees the same ending.
+var CUPL=[58,30,16],CUPD=[106,62,34],END_C=[46,23,9];
+function rgbL(a,b,k){return 'rgb('+a.map(function(v,i){return Math.round(lerp(v,b[i],k));}).join(',')+')';}
 function renderFlood(T){
- var f=ramp(T,.85,.985),vh=innerHeight,vw=innerWidth,tb=story.getBoundingClientRect().bottom;
- var cr=crema.getBoundingClientRect();
+ var dark=document.documentElement.getAttribute('data-theme')==='dark';
+ var f1=ramp(T,.85,.9),f2=ramp(T,.895,.985),vh=innerHeight,vw=innerWidth,tb=story.getBoundingClientRect().bottom;
  var e=root.__end||(root.__end={});
- e.x=cr.left+cr.width/2;e.y=cr.top+cr.height/2;e.r=Math.max(10,cr.width/2);e.f=f;e.tb=tb;e.mode=MODE;
  ro.style.opacity=1-ramp(T,.85,.88);
- if(f<=0||tb<=0||root.classList.contains('has-gl')){flood.style.display='none';return;}
- var R=lerp(e.r,Math.hypot(vw,vh)*1.05,ease(f));
- flood.style.display='block';flood.style.height=Math.min(vh,tb)+'px';
- flood.style.clipPath='circle('+R.toFixed(1)+'px at '+e.x.toFixed(1)+'px '+e.y.toFixed(1)+'px)';
+ // stage 1: the level rises to the brim, the liquid turns opaque and the crema thickens
+ if(f1>0&&MODE==='fill'){
+  var lv=lerp(472,450.5,ease(f1));
+  cupLiquid.setAttribute('d','M'+lerp(164,160,(507-lv)/45)+','+lv+' L'+lerp(236,240,(507-lv)/45)+','+lv+' L236,488 C235,500 225,508 212,508 L188,508 C175,508 165,500 164,488 Z');
+  cupLiquid.setAttribute('opacity',lerp(.85,1,f1));
+  crema.setAttribute('opacity',lerp(.9,1,f1));
+  crema.setAttribute('d','M160.2,'+lv+' L239.8,'+lv+' L239.4,'+(lv+8)+' L160.6,'+(lv+8)+' Z');
+  bubbles.forEach(function(bb,i){bb.setAttribute('cy',(lv+2+(i%3)*2).toFixed(1));});
+ }
+ var cr=crema.getBoundingClientRect();
+ e.x=cr.left+cr.width/2;e.y=cr.top+cr.height/2;e.r=Math.max(10,cr.width/2);e.f=MODE==='fill'?0:ramp(T,.85,.985);e.tb=tb;e.mode=MODE;
+ if(MODE!=='fill'){sceneEl.style.transform='';flood.style.display=root.classList.contains('has-gl')?'none':flood.style.display;return;}
+ // stage 2: dive into the cup. The scene zooms about the coffee until the liquid is the whole screen;
+ // the cup's line-art stays (hairline at any zoom) until the coffee has passed beyond it.
+ if(f2<=0){
+  sceneEl.style.transform='';sceneEl.style.visibility='';root.classList.remove('diving');
+  var lr=cupLiquid.getBoundingClientRect(),sr=sceneEl.getBoundingClientRect();
+  if(lr.width>2&&sr.width>2)zoomFrom={ox:(lr.left+lr.width/2-sr.left),oy:(lr.top+lr.height*.62-sr.top),w:lr.width,h:lr.height,cx:lr.left+lr.width/2,cy:lr.top+lr.height*.62};
+ }else if(zoomFrom){
+  var g=ease(f2),K=1.3*Math.max(vw/zoomFrom.w,vh/(zoomFrom.h*.62)),k=Math.exp(Math.log(K)*g);
+  var dx=(vw/2-zoomFrom.cx)*g,dy=(vh/2-zoomFrom.cy)*g;
+  root.classList.add('diving');
+  // once the backing is opaque the zoomed drawing is hidden, so it can never spill over the lab below
+  sceneEl.style.visibility=f2>=.97?'hidden':'';
+  sceneEl.style.transformOrigin=zoomFrom.ox+'px '+zoomFrom.oy+'px';
+  sceneEl.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) scale('+k.toFixed(3)+')';
+  cupLiquid.setAttribute('fill',rgbL(dark?CUPD:CUPL,END_C,ramp(f2,.2,.9)));
+  bubbles.forEach(function(bb){bb.setAttribute('opacity',(.8*(1-ramp(f2,0,.3))).toFixed(3));});
+  steam.setAttribute('opacity',1-ramp(f2,0,.25));
+ }
+ // a flat coffee backing takes over once the screen is all coffee; it is the lab's own top colour, so
+ // the story hands over to the lab with no seam and no paper can flash through on a fast scroll
+ var FADE=1,on=f2>.9&&tb+FADE>0;
+ if(!on){flood.style.display='none';return;}
+ var st=flood.style;st.display='block';st.left='0';st.top='0';st.width='100vw';st.height=Math.min(vh,tb+FADE)+'px';
+ st.opacity=ramp(f2,.9,.97).toFixed(3);
 }
+var zoomFrom=null;
 // ---------- one header: while the story is on screen, its clock lives in the frosted top strip ----------
 var hud=document.createElement('div');hud.className='story-hud';hud.setAttribute('aria-hidden','true');
 var clockEl=root.querySelector('.story-clock'),progEl=root.querySelector('.story-progress');
@@ -217,10 +254,10 @@ function renderHud(T){var r=story.getBoundingClientRect();var on=r.top<innerHeig
 // the header goes coffee-dark once the crema has filled the screen, and stays so through the lab
 var labEl=document.getElementById('lab');
 function checkDark(){var r=story.getBoundingClientRect(),T=root.__storyT||0;
- var dark=(T>.9&&r.bottom>68)||(labEl&&labEl.getBoundingClientRect().top<68);
+ var dark=(T>.955&&r.bottom>68)||(labEl&&labEl.getBoundingClientRect().top<68);
  if(document.body.classList.contains('in-dark')!==dark)document.body.classList.toggle('in-dark',dark);}
 addEventListener('scroll',checkDark,{passive:true});
 var outro=root.querySelector('.story-outro');
-var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);renderHud(T);if(outro)outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));};
+var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);renderHud(T);if(outro){outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));outro.style.setProperty('--sb',ramp(T,.975,.99).toFixed(3));}};
 render(0);
 })();

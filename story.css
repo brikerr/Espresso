@@ -42,8 +42,9 @@
 .story-outro > :not(canvas) { position: relative; z-index: 1; opacity: var(--so, 1); transform: translateY(calc((1 - var(--so, 1)) * 16px)); }
 /* ENDING — the shot pours over the screen, and the page beneath is coffee */
 #story { --coffee: #2E1709; --coffee-2: #4A2611; --cream: #F3E6D2; --crema: #C98A2B; }
-.story-flood { position: fixed; left: 0; right: 0; top: 0; height: 100vh; z-index: 40; pointer-events: none; display: none;
-  background: radial-gradient(circle at 50% 50%, #5A3016 0, var(--coffee) 70%); }
+.story-flood { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; display: none; background: #2E1709; }
+/* while diving into the cup the scene rises above the beat text */
+#story.diving .story-stagewrap { z-index: 39; }
 .story-gl.story-gl-end { position: fixed; inset: auto; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; display: none; }
 .story-outro {
   position: relative; z-index: 41; margin-top: -100vh;
@@ -175,3 +176,8 @@ body { overflow-x: clip; }
 body.in-dark .chrome-band { background: color-mix(in srgb, #1F120A 86%, transparent); border-bottom-color: rgba(243,230,210,.1); }
 body.in-dark .tour-btn-fixed, body.in-dark .theme-btn { background: transparent !important; color: #CDB79E; border-color: transparent; box-shadow: none; }
 body.in-dark .tour-btn-fixed:hover, body.in-dark .theme-btn:hover { color: #F3E6D2; }
+
+/* no paper can show between the fill and the lab: the outro, the page and the overscroll all go coffee */
+.story-outro { background: rgba(46,23,9,var(--sb,0)); }
+body.in-dark, html:has(body.in-dark) { background: #2E1709; }
+#lab[data-theme="dark"] { margin-top: -1px; }
