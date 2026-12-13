@@ -97,7 +97,7 @@
 #lab .instrument .stat:first-child { padding-left: 0; }
 #lab .instrument .viz { flex: none; height: min(78vh, 820px); min-height: 460px; }
 #lab .instrument .controls { align-self: center; }
-#lab .instrument + .lab-head { padding-top: 64px; border-top: 1px solid var(--border); }
+#lab .instrument + .lab-head { padding-top: 48px; }
 
 @media (max-width: 700px) {
   .voices { padding: 64px 18px 0; }
@@ -116,6 +116,10 @@
 }
 
 /* the top strip takes the hero's paper too, so the page reads as one surface from the first frame */
-body.on-paper .chrome-band { background: color-mix(in srgb, #F7F1E8 88%, transparent); border-bottom-color: rgba(110,72,40,.14); }
-[data-theme="dark"] body.on-paper .chrome-band { background: color-mix(in srgb, #15100C 88%, transparent); border-bottom-color: rgba(234,219,198,.1); }
+body.on-paper .chrome-band { background: color-mix(in srgb, #F7F1E8 97%, transparent); border-bottom-color: rgba(110,72,40,.14); }
+[data-theme="dark"] body.on-paper .chrome-band { background: color-mix(in srgb, #15100C 97%, transparent); border-bottom-color: rgba(234,219,198,.1); }
 body.on-paper .tour-btn-fixed, body.on-paper .theme-btn { background: transparent !important; box-shadow: none; border-color: transparent; }
+
+/* one continuous drip: the cue is just its label; the line is the story's own drip, starting right under it */
+.voices .story-cue { margin-bottom: 0; padding-bottom: 8px; }
+.voices .story-cue i { display: none; }
