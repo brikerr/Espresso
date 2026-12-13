@@ -719,6 +719,14 @@
   /* Espresso lab: compound palette (validated: light vs #fff, dark vs #110F0D) */
   :root, [data-theme="light"] { --c1: #C99400; --c2: #0088A8; --c3: #E86A2C; --c4: #A53D14; --c5: #7B55D6; }
   [data-theme="dark"] { --c1: #BE8A12; --c2: #2A9CC2; --c3: #E66E30; --c4: #A93A1E; --c5: #9B80F0; }
+  /* The lab is always coffee-dark: compounds follow the roast ramp, from crema gold to espresso.
+     Contrast vs the lab ground #251409: 9.7, 14.4, 5.7, 3.1, 1.9 (bitters is bounded by the cream total line).
+     Neighbours that sit close on the ramp (bands 2 and 4) carry a fine hatch. */
+  #lab[data-theme="dark"] { --c1: #E6B94F; --c2: #F3E6D2; --c3: #C98236; --c4: #99532A; --c5: #6B3B22; }
+  .lab-hatch { pointer-events: none; opacity: .9; transition: opacity 200ms; }
+  #lab .sw.s2, #lab .insp-bar .s2 { background-image: repeating-linear-gradient(45deg, rgba(37,20,9,.38) 0 1px, transparent 1px 3px); }
+  #lab .sw.s4, #lab .insp-bar .s4 { background-image: repeating-linear-gradient(45deg, rgba(243,230,210,.34) 0 1px, transparent 1px 3px); }
+  #lab .sw.s5 { box-shadow: inset 0 0 0 1px rgba(243,230,210,.28); }
   .lab-stack { stroke: var(--bg); stroke-width: 1.5; stroke-linejoin: round; }
   .lab-stack.s1, .sw.s1, .insp-bar .s1 { fill: var(--c1); background: var(--c1); }
   .lab-stack.s2, .sw.s2, .insp-bar .s2 { fill: var(--c2); background: var(--c2); }
@@ -805,7 +813,7 @@
   .lab-pin { fill: var(--text); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
   .lab-pinned .lab-hline { stroke: var(--text); stroke-dasharray: none; }
   .lab-stack, .lab-band-hit { transition: opacity 180ms; }
-  .lab-svg.focusing .lab-stack:not(.focus) { opacity: 0.18; }
+  .lab-svg.focusing .lab-stack:not(.focus), .lab-svg.focusing .lab-hatch:not(.focus) { opacity: 0.18; }
   .lab-svg.focusing .lab-slabel:not(.focus) { opacity: 0.35; }
   .lab-slabel { cursor: pointer; transition: opacity 180ms; }
   .lab-legend span[data-g] { cursor: pointer; padding: 2px 6px; margin: -2px -6px; border-radius: 3px; transition: background 150ms, opacity 150ms; }
