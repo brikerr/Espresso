@@ -119,3 +119,7 @@
 body.on-paper .chrome-band { background: color-mix(in srgb, #F7F1E8 97%, transparent); border-bottom-color: rgba(110,72,40,.14); }
 [data-theme="dark"] body.on-paper .chrome-band { background: color-mix(in srgb, #15100C 97%, transparent); border-bottom-color: rgba(234,219,198,.1); }
 body.on-paper .tour-btn-fixed, body.on-paper .theme-btn { background: transparent !important; box-shadow: none; border-color: transparent; }
+
+/* one continuous drip: the cue is just its label; the line is the story's own drip, starting right under it */
+.voices .story-cue { margin-bottom: 0; padding-bottom: 8px; }
+.voices .story-cue i { display: none; }
