@@ -97,7 +97,7 @@
 #lab .instrument .stat:first-child { padding-left: 0; }
 #lab .instrument .viz { flex: none; height: min(78vh, 820px); min-height: 460px; }
 #lab .instrument .controls { align-self: center; }
-#lab .instrument + .lab-head { padding-top: 64px; border-top: 1px solid var(--border); }
+#lab .instrument + .lab-head { padding-top: 48px; }
 
 @media (max-width: 700px) {
   .voices { padding: 64px 18px 0; }

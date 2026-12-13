@@ -923,6 +923,9 @@
   @media (prefers-reduced-motion: reduce) { .chrome-band { transition: none; transform: none; } }
 
   /* INTRO GUTTER: the hero intro keeps a clear 56px gutter from the chart's labels */
+  #instrument > .coffee-blurb { position: static; opacity: 1; animation: none; max-width: 680px; margin: 40px 0 0; pointer-events: auto; }
+  #instrument > .coffee-blurb h3 { font-size: 24px; }
+  #instrument > .coffee-blurb p { font-size: 15px; line-height: 1.65; }
   .lab > .coffee-blurb { position: static; opacity: 1; animation: none; max-width: 680px; margin: 0 0 56px; pointer-events: auto; }
   .lab > .coffee-blurb h3 { font-size: 24px; }
   .lab > .coffee-blurb p { font-size: 15px; line-height: 1.65; }
@@ -3789,7 +3792,8 @@ tourChapters.forEach(function(ch) {
 <script>
 (function () {
   var blurb = document.querySelector('.coffee-blurb'); if (!blurb) return;
-  var canvas = document.getElementById('extraction'), lab = document.getElementById('lab');
+  // when it can't sit beside the radial chart, the blurb drops to the end of the instrument, under the controls
+  var canvas = document.getElementById('extraction'), lab = document.getElementById('instrument') || document.getElementById('lab');
   var mobile = window.matchMedia('(max-width: 700px)');
   var GUTTER = 44, MIN = 190, MAX = 300, last = '';
   function fit() {
@@ -3804,7 +3808,7 @@ tourChapters.forEach(function(ch) {
     var left = blurb.getBoundingClientRect().left;
     var avail = Math.floor(cr.left + clear - GUTTER - left);
     var key = avail >= MIN ? 'w' + Math.min(avail, MAX) : 'lab';
-    if (key === 'lab') { if (lab) lab.insertBefore(blurb, lab.firstChild); blurb.style.maxWidth = ''; }
+    if (key === 'lab') { if (lab) lab.appendChild(blurb); blurb.style.maxWidth = ''; }
     else { blurb.style.maxWidth = Math.min(avail, MAX) + 'px'; }
     last = key;
   }
