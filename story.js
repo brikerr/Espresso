@@ -90,8 +90,9 @@ for(var i=0;i<NP;i++){var big=rnd()<.42, r=big?lerp(1.8,3,rnd()):lerp(.6,1.1,rnd
 var tamper=el('g',{opacity:0});
 // a thick steel base sized to sit just inside the basket wall, a narrow neck, and a rounded palm knob on top
 solid(200,-14,62,8,62,tamper,{rim:5});
-el('path',{class:'c',d:'M192,-15 C191,-26 192,-36 188,-46 C183,-55 178,-61 179,-68 C180,-80 191,-85 200,-85 C209,-85 220,-80 221,-68 C222,-61 217,-55 212,-46 C208,-36 209,-26 208,-15 Z',fill:'var(--story-ghost)'},tamper);
-el('path',{class:'d',d:E(200,-15,8,2.6)},tamper);
+el('path',{class:'c',d:'M192,-15 C191,-26 192,-36 188,-46 C183,-55 178,-61 179,-68 C180,-80 191,-85 200,-85 C209,-85 220,-80 221,-68 C222,-61 217,-55 212,-46 C208,-36 209,-26 208,-15 A8,2.6 0 0 1 192,-15 Z',fill:'var(--story-paper)'},tamper);
+// the neck meets the base on its visible front edge only: a darker arc, no line across the solid handle
+el('path',{d:FR(200,-15,8,2.6),fill:'none',stroke:'var(--story-ink)','stroke-width':1.2,'stroke-linecap':'round','vector-effect':'non-scaling-stroke'},tamper);
 el('path',{class:'d',d:'M206,-22 C205,-32 206,-40 210,-48 C215,-56 217,-62 216,-70 M212,-80 C216,-77 218,-73 218,-68'},tamper);
 // ---------- shot: group head, water, stream, cup ----------
 var head=el('g',{opacity:0});
