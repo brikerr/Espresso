@@ -33,8 +33,8 @@
 #storyScene .c:not([fill]), #storyScene .d:not([fill]) { fill: none; }
 /* line hierarchy (isometric study v2): grey hairlines for construction and edges, one heavy ink stroke (.k)
    only on the plane the chapter is about; solids are translucent ghosts, coffee is the only colour */
-#story { --story-hair: #8E8379; --story-ghost: rgba(255,253,248,.62); --story-glass: rgba(255,253,248,.12); }
-[data-theme="dark"] #story { --story-hair: #8C7C6C; --story-ghost: rgba(40,30,22,.62); --story-glass: rgba(40,30,22,.25); }
+#story { --story-hair: #8E8379; --story-ghost: rgba(255,253,248,.62); --story-glass: rgba(255,253,248,.12); --story-water: #4F86A6; --story-water-tint: rgba(79,134,166,.13); }
+[data-theme="dark"] #story { --story-hair: #8C7C6C; --story-ghost: rgba(40,30,22,.62); --story-glass: rgba(40,30,22,.25); --story-water: #8FBCD4; --story-water-tint: rgba(143,188,212,.14); }
 #storyScene .k:not([fill]) { fill: none; }
 #storyScene .c, #storyScene .d, #storyScene .k { stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 #storyScene .c { stroke: var(--story-hair); stroke-width: .9; }
