@@ -208,9 +208,14 @@
     }
     var e = root.__end;
     if (end && end.ok() && e) {
-      if (e.f <= 0 || e.tb <= 0) { endC.style.display = 'none'; }
+      if (e.f <= 0 || e.tb + 120 <= 0) { endC.style.display = 'none'; }
       else {
-        endC.style.display = 'block'; endC.style.height = Math.min(innerHeight, e.tb) + 'px';
+        endC.style.display = 'block';
+        // run 120px past the story into the lab and fade out there, so the crema melts into the lab's coffee ground
+        var FADE = 120, hgt = Math.min(innerHeight, e.tb + FADE);
+        endC.style.height = hgt + 'px';
+        var m = e.tb + FADE < innerHeight ? 'linear-gradient(#000 calc(100% - ' + FADE + 'px), transparent)' : 'none';
+        endC.style.webkitMaskImage = m; endC.style.maskImage = m;
         var dd = end.size(0.75), eg = end.gl, H = endC.height;
         var ef = e.f, k = ef < .5 ? 4 * ef * ef * ef : 1 - Math.pow(-2 * ef + 2, 3) / 2;
         var Rmax = Math.hypot(innerWidth, innerHeight) * (e.mode === 'spill' ? 1.25 : 1.1);

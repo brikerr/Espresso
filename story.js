@@ -171,7 +171,7 @@ function render(T){
  else if(t<.3)tt='Week '+Math.max(1,Math.round(lerp(1,3,ramp(t,.16,.29))));
  else if(t<.45){var m=lerp(0,12,ramp(t,.3,.44));tt=Math.floor(m)+':'+String(Math.floor((m%1)*60)).padStart(2,'0')+' min';}
  else if(t<.55)tt=lerp(0,3,ramp(t,.45,.53)).toFixed(1)+' s';
- else if(t<.64)tt='Tamp';
+ else if(t<.64)tt='0.5 s';
  else tt=sec.toFixed(1)+' s';
  timeEl.textContent=tt;prog.style.width=(t*100)+'%';
  // readouts
@@ -207,7 +207,20 @@ function renderFlood(T){
  flood.style.display='block';flood.style.height=Math.min(vh,tb)+'px';
  flood.style.clipPath='circle('+R.toFixed(1)+'px at '+e.x.toFixed(1)+'px '+e.y.toFixed(1)+'px)';
 }
+// ---------- one header: while the story is on screen, its clock lives in the frosted top strip ----------
+var hud=document.createElement('div');hud.className='story-hud';hud.setAttribute('aria-hidden','true');
+var clockEl=root.querySelector('.story-clock'),progEl=root.querySelector('.story-progress');
+hud.appendChild(chapEl);hud.appendChild(timeEl);hud.appendChild(progEl);document.body.appendChild(hud);
+if(clockEl)clockEl.remove();
+function renderHud(T){var r=story.getBoundingClientRect();var on=r.top<innerHeight*.5&&r.bottom>innerHeight*.5&&T<.86;
+ if(document.body.classList.contains('in-story')!==on)document.body.classList.toggle('in-story',on);}
+// the header goes coffee-dark once the crema has filled the screen, and stays so through the lab
+var labEl=document.getElementById('lab');
+function checkDark(){var r=story.getBoundingClientRect(),T=root.__storyT||0;
+ var dark=(T>.9&&r.bottom>68)||(labEl&&labEl.getBoundingClientRect().top<68);
+ if(document.body.classList.contains('in-dark')!==dark)document.body.classList.toggle('in-dark',dark);}
+addEventListener('scroll',checkDark,{passive:true});
 var outro=root.querySelector('.story-outro');
-var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);if(outro)outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));};
+var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);renderHud(T);if(outro)outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));};
 render(0);
 })();

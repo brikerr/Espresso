@@ -128,3 +128,50 @@ body.inspector-open #story #puck3dContainer, body.tour-active #story #puck3dCont
 @media (max-width: 820px) { #story #puck3dContainer { width: 100%; height: 260px; } }
 .so-line, .so-stats, .so-lab { text-shadow: 0 1px 24px rgba(30,14,4,.55); }
 .so-lab { text-shadow: none; box-shadow: 0 2px 18px rgba(30,14,4,.35); }
+
+/* ONE HEADER — while the story is on screen the frosted strip tints to the story's paper and
+   carries its clock: chapter to the left of the cup mark, story time to the right, and a
+   hairline progress bar along its bottom edge. */
+.story-hud { position: fixed; top: 0; left: 0; right: 0; height: 68px; z-index: 50; pointer-events: none;
+  opacity: 0; transition: opacity 260ms var(--ease-out); font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+body.in-story .story-hud { opacity: 1; }
+body.tour-active .story-hud { opacity: 0; }
+.story-hud #storyChap, .story-hud #storyTime { position: absolute; top: 27px; color: #8A6E58; white-space: nowrap; }
+.story-hud #storyChap { right: calc(50% + 40px); }
+.story-hud #storyTime { left: calc(50% + 40px); color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.story-hud .story-progress { position: absolute; left: 0; right: 0; top: auto; bottom: 0; height: 1px; background: transparent; }
+.story-hud .story-progress i { position: absolute; left: 0; top: -1px; height: 2px; border-radius: 0 2px 2px 0; background: #6A3416; width: 0; }
+body.in-story .chrome-band { background: color-mix(in srgb, #F7F1E8 88%, transparent); border-bottom-color: rgba(110,72,40,.14); }
+[data-theme="dark"] body.in-story .chrome-band { background: color-mix(in srgb, #15100C 88%, transparent); border-bottom-color: rgba(234,219,198,.1); }
+[data-theme="dark"] .story-hud #storyChap { color: #A08670; }
+[data-theme="dark"] .story-hud .story-progress i { background: #C98A4A; }
+body.in-story .tour-btn-fixed, body.in-story .theme-btn { background: transparent !important; box-shadow: none; border-color: transparent; }
+.story-stage { padding-top: 84px; }
+@media (max-width: 820px) {
+  .story-hud #storyChap, .story-hud #storyTime { top: 26px; font-size: 10px; letter-spacing: .1em; }
+  .story-hud #storyChap { right: calc(50% + 30px); }
+  .story-hud #storyTime { left: calc(50% + 30px); }
+  .story-stage { padding-top: 12px; }
+}
+@media (max-width: 820px) { body.in-story .tour-btn-fixed { opacity: 0; pointer-events: none; } }
+
+/* THE LAB STAYS IN THE CUP — after the crema fills the screen, the coffee ground continues and
+   the lab's charts sit on it. The lab and footer always use the dark tokens, re-tinted to coffee. */
+#lab[data-theme="dark"], .site-footer[data-theme="dark"] {
+  --bg: #1F120A; --surface: #2A180E; --surface-hover: #35200F;
+  --text: #F3E6D2; --text-secondary: #CDB79E; --text-muted: #A38A72;
+  --border: rgba(243,230,210,.12); --border-hover: rgba(243,230,210,.24);
+  background: var(--bg); color: var(--text);
+}
+#lab[data-theme="dark"], .site-footer[data-theme="dark"] { position: relative; isolation: isolate; background: transparent; }
+#lab[data-theme="dark"] { border-top: 0; }
+#lab[data-theme="dark"]::before, .site-footer[data-theme="dark"]::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; right: auto; height: auto; width: 100vw; transform: translateX(-50%); z-index: -1; background: var(--bg);
+}
+#lab[data-theme="dark"]::before { background: linear-gradient(180deg, #2E1709 0, var(--bg) 40vh); }
+#lab[data-theme="dark"] .lab-card { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+body { overflow-x: clip; }
+
+body.in-dark .chrome-band { background: color-mix(in srgb, #1F120A 86%, transparent); border-bottom-color: rgba(243,230,210,.1); }
+body.in-dark .tour-btn-fixed, body.in-dark .theme-btn { background: transparent !important; color: #CDB79E; border-color: transparent; box-shadow: none; }
+body.in-dark .tour-btn-fixed:hover, body.in-dark .theme-btn:hover { color: #F3E6D2; }
