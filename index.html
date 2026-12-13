@@ -970,6 +970,22 @@
   body.inspector-open:not(.tour-active) .phase-tooltip { opacity: 0 !important; }
   @media (max-width: 700px) { .insp-leader, .insp-bracket { display: none; } }
   .stat .v, .insp-metrics dd, .lab-readout, .insp-break { font-variant-numeric: tabular-nums; }
+  /* DESIGNER CREDIT — a quiet byline under the title and a site footer at the end */
+  .credit-link { color: inherit; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+  .credit-link:hover { color: var(--primary); border-bottom-color: var(--primary); }
+  .credit-link:focus-visible { outline: 1.5px solid var(--primary); outline-offset: 3px; border-radius: 3px; }
+  .byline {
+    margin-top: 2px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .site-footer {
+    max-width: 1320px; margin: 0 auto; padding: 28px 40px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted);
+  }
+  .site-footer .sf-title { font-family: var(--font-display); font-style: italic; font-size: 14px; letter-spacing: 0; color: var(--text-secondary); }
+  @media (max-width: 760px) { .site-footer { padding: 24px 14px 32px; } }
 </style>
 </head>
 <body>
@@ -984,6 +1000,7 @@
     <div class="header-text">
       <div class="eyebrow">The chemistry of a 25-second shot</div>
       <h1>Espresso Extraction Anatomy</h1>
+      <p class="byline">Designed by <a class="credit-link" href="https://briankerr.design" target="_blank" rel="noopener">Brian Kerr</a> · 2026</p>
     </div>
   </header>
 
@@ -1107,6 +1124,11 @@
     <p><b>About these numbers.</b> Curves are modelled, not measured: each compound family follows first-order extraction kinetics, scaled so every method reaches its stated yield at its default grind. The ordering (acids and caffeine early, sugars and body in the middle, bitter polyphenols late) follows published extraction studies; exact proportions vary with roast and bean. Strength assumes the brew ratios shown above. Grind distributions are illustrative bimodal curves, and the brew traces are typical profiles rather than a specific machine or recipe.</p>
   </footer>
 </section>
+
+<footer class="site-footer">
+  <span class="sf-title">Espresso Extraction Anatomy</span>
+  <span>Designed by <a class="credit-link" href="https://briankerr.design" target="_blank" rel="noopener">Brian Kerr</a> · 2026</span>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
