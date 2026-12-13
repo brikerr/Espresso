@@ -62,8 +62,7 @@ var lCrack=lab(296,170,'first crack · 196 °C',248,186);
 
 // ---------- grinder particles, basket, tamper ----------
 var basket=el('g',{opacity:0});
-// portafilter handle along the iso x axis, then the basket as a frustum, then the spout
-el('path',{class:'c',d:'M262,338 L338,362 L338,369 L262,345 Z M338,362 L346,359 L346,366 L338,369 M262,338 L270,335 L346,359',fill:'var(--story-ghost)'},basket);
+// the basket as a frustum, then the spout (no handle: the basket reads on its own)
 solid(200,330,72,376,60,basket,{rim:4});
 solid(200,396,15,406,11,basket,{});
 el('path',{class:'c',d:'M192,408 L190,414 M208,408 L210,414'},basket);
@@ -92,7 +91,10 @@ solid(200,252,80,276,80,head,{rim:12});
 el('path',{class:'d',d:E(200,252,24,24*Q)},head);
 var dots='';for(var gx=-64;gx<=64;gx+=9)for(var gy=-18;gy<=18;gy+=4.5){if((gx/68)*(gx/68)+(gy/21.8)*(gy/21.8)<.8)dots+='M'+(200+gx)+','+(276+gy)+' h.01 ';}
 el('path',{d:dots,stroke:'var(--story-hair)','stroke-width':1.4,'stroke-linecap':'round'},head);
-var water=[];for(var w=0;w<9;w++){var wx=146+w*13.5;water.push(el('path',{class:'d',d:'M'+wx+','+(300+Math.abs(wx-200)*.1)+' L'+wx+','+(324+Math.abs(wx-200)*.1),'stroke-dasharray':'3 5',opacity:0,stroke:'#6F93A6'}));}
+// water: a faint blue sheet from the shower screen to the basket rim, with heavier falling streams
+var waterG=el('g',{opacity:0});
+el('path',{d:'M140,300 L136,328 A64,20.5 0 0 0 264,328 L260,300 A60,19.2 0 0 1 140,300 Z',style:'fill:var(--story-water-tint);stroke:none'},waterG);
+var water=[];for(var w=0;w<11;w++){var wx=140+w*12;var dy=Math.abs(wx-200)*.12;water.push(el('path',{d:'M'+wx+','+(296+dy)+' L'+wx+','+(330+dy),'stroke-dasharray':'7 5','stroke-linecap':'round',style:'stroke:var(--story-water);stroke-width:1.5','vector-effect':'non-scaling-stroke'},waterG));}
 var stream1=el('path',{d:'',fill:'#2E160A'}), stream2=el('path',{d:'',fill:'#2E160A'});
 var cup=el('g',{opacity:0});
 // saucer, then the coffee body seen through the porcelain, the porcelain, and the crema seen through the mouth
@@ -191,7 +193,7 @@ function render(T){
  // shot
  var shot=ramp(t,.64,.92), sec=shot*30;
  head.setAttribute('opacity',ramp(t,.6,.63)*(1-ramp(t,.93,.97)));
- water.forEach(function(w,i){w.setAttribute('opacity',ramp(t,.64,.66)*(1-ramp(t,.9,.93))*.5);w.setAttribute('stroke-dashoffset',-(t*900+i*3)%8);});
+ waterG.setAttribute('opacity',ramp(t,.64,.66)*(1-ramp(t,.9,.93)));water.forEach(function(w,i){w.setAttribute('stroke-dashoffset',(-(t*1400+i*4)%12).toFixed(1));});
  cup.setAttribute('opacity',ramp(t,.58,.63));
  var flow=ramp(t,.68,.71)*(1-ramp(t,.9,.92));
  var lvl=lerp(498,466,ease(ramp(t,.69,.92)));
