@@ -81,10 +81,11 @@ for(var i=0;i<NP;i++){var big=rnd()<.42, r=big?lerp(1.8,3,rnd()):lerp(.6,1.1,rnd
  var p=el('circle',{cx:sx,cy:sy,r:r,fill:'#3E2213',opacity:0});
  parts.push({e:p,sx:sx,sy:sy,bx:bx,by:by,ty:by+(1-pr)*9,d:rnd()*.5,big:big});}
 var tamper=el('g',{opacity:0});
-solid(200,0,66,8,66,tamper,{});
-el('path',{class:'c',d:'M191,-21 C190,-30 181,-36 181,-48 C181,-58 190,-64 200,-64 C210,-64 219,-58 219,-48 C219,-36 210,-30 209,-21 Z',fill:'var(--story-ghost)'},tamper);
-el('path',{class:'d',d:'M205,-60 C210,-52 210,-40 205,-24 M210,-56 C214,-48 214,-40 211,-28'},tamper);
-el('path',{class:'d',d:E(200,-64,9,3)},tamper);
+// a thick steel base sized to sit just inside the basket wall, a narrow neck, and a rounded palm knob on top
+solid(200,-14,62,8,62,tamper,{rim:5});
+el('path',{class:'c',d:'M192,-15 C191,-26 192,-36 188,-46 C183,-55 178,-61 179,-68 C180,-80 191,-85 200,-85 C209,-85 220,-80 221,-68 C222,-61 217,-55 212,-46 C208,-36 209,-26 208,-15 Z',fill:'var(--story-ghost)'},tamper);
+el('path',{class:'d',d:E(200,-15,8,2.6)},tamper);
+el('path',{class:'d',d:'M206,-22 C205,-32 206,-40 210,-48 C215,-56 217,-62 216,-70 M212,-80 C216,-77 218,-73 218,-68'},tamper);
 // ---------- shot: group head, water, stream, cup ----------
 var head=el('g',{opacity:0});
 solid(200,252,80,276,80,head,{rim:12});
