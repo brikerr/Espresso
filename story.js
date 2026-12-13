@@ -67,17 +67,21 @@ solid(200,330,72,376,60,basket,{rim:4});
 solid(200,396,15,406,11,basket,{});
 el('path',{class:'c',d:'M192,408 L190,414 M208,408 L210,414'},basket);
 var puckG=el('g',{opacity:0},basket);
-el('path',{d:'M133,354 L139,374 A61,19.5 0 0 0 261,374 L267,354 Z',fill:'#59381F',stroke:'none'},puckG);
-el('path',{d:E(200,354,67,21.4),fill:'#7E5434',stroke:'none'},puckG);
-el('path',{class:'k',d:FR(200,354,67,21.4)},puckG);
-var puckDots=[];for(var q=0;q<46;q++){var qa=rnd()*6.283,qr=Math.sqrt(rnd())*.9;puckDots.push(el('circle',{cx:(200+Math.cos(qa)*qr*62).toFixed(1),cy:(354+Math.sin(qa)*qr*19).toFixed(1),r:(.5+rnd()*.9).toFixed(2),fill:'#2A170C',opacity:.55},puckG));}
+el('path',{d:'M137,354 L142,374 A58,18.6 0 0 0 258,374 L263,354 Z',fill:'#59381F',stroke:'none'},puckG);
+el('path',{d:E(200,354,63,20.2),fill:'#7E5434',stroke:'none'},puckG);
+el('path',{class:'k',d:FR(200,354,63,20.2)},puckG);
+var puckDots=[];for(var q=0;q<46;q++){var qa=rnd()*6.283,qr=Math.sqrt(rnd())*.9;puckDots.push(el('circle',{cx:(200+Math.cos(qa)*qr*59).toFixed(1),cy:(354+Math.sin(qa)*qr*18.5).toFixed(1),r:(.5+rnd()*.9).toFixed(2),fill:'#2A170C',opacity:.55},puckG));}
 var puckFill=puckG;
+// the basket's front wall, drawn again over the puck so the coffee reads as sitting inside it
+var wallG=el('g',{},basket);
+el('path',{d:'M128,330 L140,376 A60,19.2 0 0 0 260,376 L272,330 A72,23 0 0 1 128,330 Z',fill:'var(--story-glass)',stroke:'none'},wallG);
+el('path',{class:'c',d:'M128,330 L140,376 M272,330 L260,376'},wallG);el('path',{class:'c',d:FR(200,376,60,19.2)},wallG);el('path',{class:'c',d:FR(200,330,72,23.04)},wallG);
 var lPuck=lab(286,398,'18 g · 9 bar',250,376); basket.appendChild(lPuck);
 var parts=[];var NP=170;
 for(var i=0;i<NP;i++){var big=rnd()<.42, r=big?lerp(1.8,3,rnd()):lerp(.6,1.1,rnd());
  var side=i%2?1:-1, a=rnd()*Math.PI*2, rr=Math.sqrt(rnd());
  var sx=200+side*26+Math.cos(a)*rr*20, sy=196+Math.sin(a)*rr*38;
- var pa=rnd()*6.283, pr=Math.sqrt(rnd()), bx=200+Math.cos(pa)*pr*62, by=354+Math.sin(pa)*pr*19-(1-pr)*9;
+ var pa=rnd()*6.283, pr=Math.sqrt(rnd()), bx=200+Math.cos(pa)*pr*59, by=354+Math.sin(pa)*pr*18.5-(1-pr)*9;
  var p=el('circle',{cx:sx,cy:sy,r:r,fill:'#3E2213',opacity:0});
  parts.push({e:p,sx:sx,sy:sy,bx:bx,by:by,ty:by+(1-pr)*9,d:rnd()*.5,big:big});}
 var tamper=el('g',{opacity:0});
