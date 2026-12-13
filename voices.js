@@ -116,10 +116,20 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       visible = es[0].isIntersecting;
-      document.body.classList.toggle('on-paper', visible);
       if (visible) { started = performance.now(); schedule(); } else clearTimeout(timer);
     }).observe(root);
   }
+
+  // the top strip stays on the page's paper from the quotes through the story, until the lab's coffee
+  var lab = document.getElementById('lab');
+  function paper() {
+    var on = !document.body.classList.contains('in-dark') && (!lab || lab.getBoundingClientRect().top > 68);
+    if (document.body.classList.contains('on-paper') !== on) document.body.classList.toggle('on-paper', on);
+  }
+  addEventListener('scroll', paper, { passive: true });
+  addEventListener('resize', paper);
+  new MutationObserver(paper).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  paper();
 
   var q = new URLSearchParams(location.search).get('voice');
   show(q ? (parseInt(q, 10) - 1) || 0 : 0);

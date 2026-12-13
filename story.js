@@ -249,7 +249,7 @@ var hud=document.createElement('div');hud.className='story-hud';hud.setAttribute
 var clockEl=root.querySelector('.story-clock'),progEl=root.querySelector('.story-progress');
 hud.appendChild(chapEl);hud.appendChild(timeEl);hud.appendChild(progEl);document.body.appendChild(hud);
 if(clockEl)clockEl.remove();
-function renderHud(T){var r=story.getBoundingClientRect();var on=r.top<innerHeight*.5&&r.bottom>innerHeight*.5&&T<.86;
+function renderHud(T){var r=story.getBoundingClientRect();var on=r.top<innerHeight*.5&&r.bottom>innerHeight*.5&&T<.955;
  if(document.body.classList.contains('in-story')!==on)document.body.classList.toggle('in-story',on);}
 // the header goes coffee-dark once the crema has filled the screen, and stays so through the lab
 var labEl=document.getElementById('lab');
@@ -258,6 +258,6 @@ function checkDark(){var r=story.getBoundingClientRect(),T=root.__storyT||0;
  if(document.body.classList.contains('in-dark')!==dark)document.body.classList.toggle('in-dark',dark);}
 addEventListener('scroll',checkDark,{passive:true});
 var outro=root.querySelector('.story-outro');
-var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);renderHud(T);if(outro){outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));outro.style.setProperty('--sb',ramp(T,.975,.99).toFixed(3));}};
+var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);renderHud(T);prog.style.width=(Math.min(1,T/.955)*100).toFixed(2)+'%';if(outro){outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));outro.style.setProperty('--sb',ramp(T,.975,.99).toFixed(3));}};
 render(0);
 })();

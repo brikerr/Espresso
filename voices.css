@@ -116,6 +116,6 @@
 }
 
 /* the top strip takes the hero's paper too, so the page reads as one surface from the first frame */
-body.on-paper .chrome-band { background: color-mix(in srgb, #F7F1E8 88%, transparent); border-bottom-color: rgba(110,72,40,.14); }
-[data-theme="dark"] body.on-paper .chrome-band { background: color-mix(in srgb, #15100C 88%, transparent); border-bottom-color: rgba(234,219,198,.1); }
+body.on-paper .chrome-band { background: color-mix(in srgb, #F7F1E8 97%, transparent); border-bottom-color: rgba(110,72,40,.14); }
+[data-theme="dark"] body.on-paper .chrome-band { background: color-mix(in srgb, #15100C 97%, transparent); border-bottom-color: rgba(234,219,198,.1); }
 body.on-paper .tour-btn-fixed, body.on-paper .theme-btn { background: transparent !important; box-shadow: none; border-color: transparent; }

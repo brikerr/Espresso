@@ -57,6 +57,12 @@
   }
 
   // ---------- SVG helpers ----------
+  // Render a readout's fullest state once, keep its height as a floor, then go back to idle.
+  function reserve(node, full, back) {
+    node.style.minHeight = '';
+    full(); var h1 = node.offsetHeight; back(); var h0 = node.offsetHeight;
+    node.style.minHeight = Math.max(h0, h1) + 'px';
+  }
   function el(tag, attrs, parent) {
     var n = document.createElementNS(NS, tag);
     for (var k in attrs) n.setAttribute(k, attrs[k]);
@@ -163,7 +169,7 @@
     function idle() {
       if (EXT.pinT != null) { setT(EXT.pinT, true); return; }
       cross.style.display = 'none';
-      readout.innerHTML = legendHTML() + '<span class="lab-hint">Hover to read the cup at any moment &middot; hover a band or name to isolate it &middot; click to pin</span>';
+      readout.innerHTML = legendHTML();
       wireLegend(); focus(null);
     }
     function wireLegend() {
@@ -212,6 +218,7 @@
       n.addEventListener('mouseleave', function () { EXT.hover = null; focus(null); });
       n.addEventListener('click', function () { EXT.lock = EXT.lock === gi ? null : gi; focus(null); });
     });
+    reserve(readout, function () { setT(1, true); }, idle);
     LINK.ext = function (tn) { if (EXT.pinT != null) return; if (tn == null) idle(); else setT(tn, true); };
     if (EXT.pinT != null) svg.classList.add('lab-pinned');
     idle();
@@ -345,7 +352,7 @@
         var ch = el('path', { d: d, class: 'lab-curvehit' }, svg);
         ch.addEventListener('mouseenter', function () {
           svg.querySelector('.lab-ghost[data-g="' + gi + '"]').classList.add('hot');
-          document.getElementById('labPSDTip').innerHTML = '<span><b>' + GRIND_NAMES[gi] + '</b> &middot; peak ' + MODE_UM[gi] + ' \u00b5m &middot; fines ' + Math.round(FINES[gi] * 100) + '% &middot; surface area ' + (surfaceIndex(gi) / surfaceIndex(2)).toFixed(2) + '\u00d7 medium</span><span class="lab-hint">click to switch</span>';
+          document.getElementById('labPSDTip').innerHTML = '<span><b>' + GRIND_NAMES[gi] + '</b> &middot; peak ' + MODE_UM[gi] + ' \u00b5m &middot; fines ' + Math.round(FINES[gi] * 100) + '% &middot; surface area ' + (surfaceIndex(gi) / surfaceIndex(2)).toFixed(2) + '\u00d7 medium</span>';
         });
         ch.addEventListener('mouseleave', function () { svg.querySelectorAll('.lab-ghost.hot').forEach(function (n) { n.classList.remove('hot'); }); psdIdle(); });
         ch.addEventListener('click', function () { var b = document.querySelector('#grindGroup .gbtn[data-grind="' + gi + '"]'); if (b) b.click(); });
@@ -440,7 +447,7 @@
     var d1 = el('circle', { r: 4, class: 'lab-dot alt' }, cross), d2 = el('circle', { r: 4, class: 'lab-dot' }, cross), d3 = el('circle', { r: 4, class: 'lab-dot alt2' }, cross);
     var hit = el('rect', { x: padL, y: padT, width: pw, height: top2 + h2 - padT, fill: 'transparent' }, svg);
     var tip = document.getElementById('labTraceTip');
-    function idle() { tip.innerHTML = '<span class="lab-legend"><span><i class="ln l2"></i>Water in</span><span><i class="ln"></i>Coffee out</span><span><i class="ln l3"></i>' + (isEsp ? 'Pressure' : 'Temperature') + '</span></span><span class="lab-hint">Hover to follow the brew &middot; synced with the extraction chart above</span>'; }
+    function idle() { tip.innerHTML = '<span class="lab-legend"><span><i class="ln l2"></i>Water in</span><span><i class="ln"></i>Coffee out</span><span><i class="ln l3"></i>' + (isEsp ? 'Pressure' : 'Temperature') + '</span></span>'; }
     var phaseIdx = function (t) { return t < c.time1 ? 1 : t < c.time2 ? 2 : 3; };
     function setT(tn, external) {
       if (tn == null) { cross.style.display = 'none'; idle(); return; }
@@ -467,6 +474,7 @@
       var a = document.getElementById('labExtraction'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     LINK.trace = function (tn) { setT(tn, true); };
+    reserve(tip, function () { setT(1, true); cross.style.display = 'none'; }, idle);
     idle();
   }
 
