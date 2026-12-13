@@ -213,6 +213,6 @@ function renderFlood(T){
  ro.style.opacity=1-ramp(T,.86,.9);
 }
 var outro=root.querySelector('.story-outro');
-var _render=render;render=function(T){_render(T);renderFlood(T);if(outro)outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));};
+var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);if(outro)outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));};
 render(0);
 })();

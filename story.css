@@ -39,7 +39,7 @@
 .story-readout { display: flex; gap: 28px; margin-top: 12px; min-height: 36px; font-family: var(--font-mono); font-size: 12px; color: var(--story-t2); font-variant-numeric: tabular-nums; }
 .story-readout div span { display: block; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--story-muted); margin-bottom: 2px; }
 .story-beat-pour { height: 110vh; }
-.story-outro > * { opacity: var(--so, 1); transform: translateY(calc((1 - var(--so, 1)) * 16px)); }
+.story-outro > :not(canvas) { position: relative; z-index: 1; opacity: var(--so, 1); transform: translateY(calc((1 - var(--so, 1)) * 16px)); }
 /* ENDING — the shot pours over the screen, and the page beneath is coffee */
 #story { --coffee: #2E1709; --coffee-2: #4A2611; --cream: #F3E6D2; --crema: #C98A2B; }
 .story-flood { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
@@ -99,3 +99,9 @@ body.tour-active .story-cta { opacity: 0; pointer-events: none; }
   #storyScene .st-steam { animation: none; opacity: .6; }
   .story-beat { transition: none; }
 }
+
+/* WebGL layers (story-gl.js): engraved ink behind the scene, live crema under the ending */
+.story-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: block; }
+.story-gl-ink { -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 52%, #000 45%, transparent 100%); mask-image: radial-gradient(ellipse 60% 55% at 50% 52%, #000 45%, transparent 100%); }
+.story-stage > :not(canvas) { position: relative; z-index: 1; }
+.story-stage > .story-clock, .story-stage > .story-progress { position: absolute; }
