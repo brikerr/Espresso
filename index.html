@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,0..100,0..1;1,9..144,300..600,0..100,0..1&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="voices.css">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <style>
   :root {
@@ -717,6 +719,14 @@
   /* Espresso lab: compound palette (validated: light vs #fff, dark vs #110F0D) */
   :root, [data-theme="light"] { --c1: #C99400; --c2: #0088A8; --c3: #E86A2C; --c4: #A53D14; --c5: #7B55D6; }
   [data-theme="dark"] { --c1: #BE8A12; --c2: #2A9CC2; --c3: #E66E30; --c4: #A93A1E; --c5: #9B80F0; }
+  /* The lab is always coffee-dark: compounds follow the roast ramp, from crema gold to espresso.
+     Contrast vs the lab ground #251409: 9.7, 14.4, 5.7, 3.1, 1.9 (bitters is bounded by the cream total line).
+     Neighbours that sit close on the ramp (bands 2 and 4) carry a fine hatch. */
+  #lab[data-theme="dark"] { --c1: #E6B94F; --c2: #F3E6D2; --c3: #C98236; --c4: #99532A; --c5: #6B3B22; }
+  .lab-hatch { pointer-events: none; opacity: .9; transition: opacity 200ms; }
+  #lab .sw.s2, #lab .insp-bar .s2 { background-image: repeating-linear-gradient(45deg, rgba(37,20,9,.38) 0 1px, transparent 1px 3px); }
+  #lab .sw.s4, #lab .insp-bar .s4 { background-image: repeating-linear-gradient(45deg, rgba(243,230,210,.34) 0 1px, transparent 1px 3px); }
+  #lab .sw.s5 { box-shadow: inset 0 0 0 1px rgba(243,230,210,.28); }
   .lab-stack { stroke: var(--bg); stroke-width: 1.5; stroke-linejoin: round; }
   .lab-stack.s1, .sw.s1, .insp-bar .s1 { fill: var(--c1); background: var(--c1); }
   .lab-stack.s2, .sw.s2, .insp-bar .s2 { fill: var(--c2); background: var(--c2); }
@@ -803,7 +813,7 @@
   .lab-pin { fill: var(--text); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
   .lab-pinned .lab-hline { stroke: var(--text); stroke-dasharray: none; }
   .lab-stack, .lab-band-hit { transition: opacity 180ms; }
-  .lab-svg.focusing .lab-stack:not(.focus) { opacity: 0.18; }
+  .lab-svg.focusing .lab-stack:not(.focus), .lab-svg.focusing .lab-hatch:not(.focus) { opacity: 0.18; }
   .lab-svg.focusing .lab-slabel:not(.focus) { opacity: 0.35; }
   .lab-slabel { cursor: pointer; transition: opacity 180ms; }
   .lab-legend span[data-g] { cursor: pointer; padding: 2px 6px; margin: -2px -6px; border-radius: 3px; transition: background 150ms, opacity 150ms; }
@@ -995,14 +1005,73 @@
 <button class="tour-btn-fixed" id="tourStartBtn" aria-label="Start guided tour">
   <span class="material-symbols-outlined">auto_stories</span>
 </button>
-<div class="page">
-  <header class="header" style="animation: rise 800ms ease-in-out both; animation-delay: 0ms;">
-    <div class="header-text">
-      <div class="eyebrow">The chemistry of a 25-second shot</div>
-      <h1>Espresso Extraction Anatomy</h1>
-      <p class="byline">Designed by <a class="credit-link" href="https://briankerr.design" target="_blank" rel="noopener">Brian Kerr</a> · 2026</p>
-    </div>
+<section id="voices" class="voices" aria-label="Voices on coffee">
+  <header class="vo-title">
+    <div class="eyebrow">Espresso, from branch to cup</div>
+    <h1>Espresso Extraction Anatomy</h1>
+    <p class="byline">Designed by <a class="credit-link" href="https://briankerr.design" target="_blank" rel="noopener">Brian Kerr</a> · 2026</p>
   </header>
+  <div class="vo-stage">
+    <svg class="vo-ring" viewBox="0 0 400 400" aria-hidden="true">
+      <defs><filter id="voRough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></defs>
+      <g filter="url(#voRough)"><circle cx="200" cy="200" r="168" class="r1"/><circle cx="203" cy="198" r="160" class="r2"/><path class="r3" d="M60 214 A142 142 0 0 1 318 120"/></g>
+    </svg>
+    <figure class="vo-quote" id="voQuote" aria-live="polite"></figure>
+  </div>
+  <nav class="vo-index" id="voIndex" aria-label="Choose a voice"></nav>
+  <p class="vo-note">Every line is checked against its source. Click a citation to read it in context.</p>
+  <a class="story-cue" href="#story"><span>The life of a shot</span><i aria-hidden="true"><b></b></i></a>
+</section>
+
+<section id="story" aria-label="The life of a shot">
+  <div class="story-intro">
+    <div class="story-drip" aria-hidden="true"><b></b></div>
+    <div class="eyebrow">Chapter one · the farm</div>
+    <h2>From branch to cup.</h2>
+    <p>Every espresso is about nine months long. The last thirty seconds are the interesting part. Scroll, and it brews.</p>
+  </div>
+  <div class="story-track">
+    <div class="story-beats">
+      <div class="story-beat" style="--h:130vh"><div class="k">Month 1 → 8 · The farm</div><h3>It starts as fruit.</h3><p>A coffee cherry takes about eight months to ripen, and not all at once. Green, yellow and red fruit hang on the same branch, so pickers come back to the same tree several times.</p></div>
+      <div class="story-beat" style="--h:115vh"><div class="k">Week 1 → 3 · Processing</div><h3>Inside are two seeds.</h3><p>Strip away skin and pulp and you find two seeds facing each other, flat side in, wrapped in parchment. This seed is the coffee bean.</p></div>
+      <div class="story-beat" style="--h:125vh"><div class="k">Minute 0 → 12 · The roast</div><h3>Heat turns grass into coffee.</h3><p>In the drum the bean dries, yellows, then browns as sugars caramelise. Around 196 °C it cracks. It leaves bigger, lighter and full of CO₂.</p></div>
+      <div class="story-beat" style="--h:85vh"><div class="k">3 seconds · The grind</div><h3>One bean, a thousand pieces.</h3><p>The burrs make two populations: fine dust that slows the water, and larger boulders that set the flow. They fall straight into the basket.</p></div>
+      <div class="story-beat" style="--h:120vh"><div class="k">Half a second · The tamp</div><h3>Eighteen grams, pressed flat.</h3><p>A level tamp leaves no easy path. Any weak spot becomes a channel, and water will find it. Drag the puck to turn it: the streaks are channels, and a finer grind makes more of them.</p>
+        <div id="puck3dContainer" aria-label="3D cross-section of the puck. Drag to rotate; the grind buttons above change how it channels.">
+      <div class="rotate-hint"><span class="material-symbols-outlined">3d_rotation</span>Drag to rotate</div>
+    </div></div>
+      <div class="story-beat" style="--h:85vh"><div class="k">Second 0 → 10 · Pre-infusion</div><h3>Nine bar of pressure.</h3><p>Hot water floods the puck. Acids and caffeine dissolve first, so the first drops are dark, thick and sharp.</p></div>
+      <div class="story-beat" style="--h:150vh"><div class="k">Second 10 → 28 · Extraction</div><h3>The stream blonds as it runs.</h3><p>Sugars and body follow, then bitter compounds. As the puck gives up its solids, the stream pales from mahogany to honey.</p></div>
+      <div class="story-beat" style="--h:85vh"><div class="k">Second 30 · The cup</div><h3>Thirty-six grams. Ten percent coffee.</h3><p>Trapped CO₂ and emulsified oils rise as crema. About a fifth of the ground coffee is now in the cup.</p></div>
+      <div class="story-beat story-beat-pour" aria-hidden="true"></div>
+    </div>
+    <div class="story-stagewrap"><div class="story-stage">
+      <div class="story-clock"><span id="storyChap">The farm</span><b id="storyTime">Month 1</b></div>
+      <div class="story-progress"><i id="storyProg"></i></div>
+      <svg id="storyScene" viewBox="0 0 400 400" role="img" aria-label="Illustration: a coffee cherry ripens, is opened, roasted, ground, tamped and brewed into a shot of espresso"><g id="storyWorld"></g></svg>
+      <div class="story-readout" id="storyReadout" aria-live="off"></div>
+    </div></div>
+  </div>
+  <div class="story-outro">
+    <p class="so-line">Then you drink it.</p>
+    <dl class="so-stats">
+      <div><dt>In the cup</dt><dd>36 g</dd></div>
+      <div><dt>Strength (TDS)</dt><dd>10%</dd></div>
+      <div><dt>Extraction yield</dt><dd>20%</dd></div>
+      <div><dt>Shot time</dt><dd>30 s</dd></div>
+    </dl>
+    <a class="so-lab" href="#lab">Now make your own in the lab<span class="material-symbols-outlined">south</span></a>
+  </div>
+</section>
+
+<section class="lab" id="lab" data-theme="dark">
+<div class="page instrument" id="instrument">
+  <header class="instrument-head">
+    <div class="eyebrow">The lab &middot; dial in a shot</div>
+    <h2>Extraction anatomy</h2>
+    <p class="lab-lede">Thirty seconds, unrolled into a circle. Time runs outward from the centre; pick a grind and a method and watch where the acids, sugars and bitters land.</p>
+  </header>
+
 
   <div class="stats" style="animation: rise 800ms ease-in-out both; animation-delay: 100ms;">
     <div class="stat c-primary" id="statTDSPill" data-tooltip="Total Dissolved Solids — the concentration of coffee solubles. Espresso runs 8–12%, far higher than filter methods."><span class="k">TDS</span><span class="v" id="statTDS">~10%</span></div>
@@ -1020,9 +1089,6 @@
     <div class="coffee-blurb">
       <h3>About the process</h3>
       <p>Every espresso shot is a 25-second chemistry experiment. Water at 93 degrees and 9 bars of pressure dissolves over 1,000 compounds from ground coffee in a precise sequence — bright acids first, then sugars and caramels, and finally bitter tannins. Understanding this sequence lets baristas dial in flavor by adjusting grind, dose, and time to land in the sweet spot between sour under-extraction and bitter over-extraction.</p>
-    </div>
-    <div id="puck3dContainer">
-      <div class="rotate-hint"><span class="material-symbols-outlined">3d_rotation</span>Drag to rotate</div>
     </div>
     <div class="tour-controls" id="tourControlsBar">
       <button class="tour-ctrl-btn" id="tourPauseBtn"><span class="material-symbols-outlined">pause</span></button>
@@ -1072,11 +1138,9 @@
       <button class="cap-btn" id="exportPNG"><span class="material-symbols-outlined">download</span>Export</button>
       <button class="cap-btn" id="recordBtn"><span class="material-symbols-outlined">fiber_manual_record</span>Record</button>
     </div>
-    <a class="lab-link" href="#lab">The lab<span class="material-symbols-outlined">south</span></a>
   </div>
 </div>
 
-<section class="lab" id="lab">
   <header class="lab-head">
     <div class="eyebrow">The lab &middot; <span id="labBrewName">Espresso</span></div>
     <h2>What ends up in the cup</h2>
@@ -1125,7 +1189,7 @@
   </footer>
 </section>
 
-<footer class="site-footer">
+<footer class="site-footer" data-theme="dark">
   <span class="sf-title">Espresso Extraction Anatomy</span>
   <span>Designed by <a class="credit-link" href="https://briankerr.design" target="_blank" rel="noopener">Brian Kerr</a> · 2026</span>
 </footer>
@@ -1704,7 +1768,9 @@ function formatTime(seconds) {
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
 
-function draw() {
+// The radial chart now lives in the coffee-dark lab, so it always draws with its dark palette.
+function draw() { var d = state.isDark; state.isDark = true; try { drawRadial(); } finally { state.isDark = d; } }
+function drawRadial() {
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if (w === 0 || h === 0) { requestAnimationFrame(draw); return; }
 
@@ -1718,7 +1784,7 @@ function draw() {
   state.animTime2 = lerp(state.animTime2, cfg.time2, 0.06);
   state.animTime3 = lerp(state.animTime3, cfg.time3, 0.06);
 
-  var maxR = Math.min(cx, cy) * 0.80;
+  var maxR = Math.min(cx, cy) * 0.88;
   state.cx = cx; state.cy = cy; state.maxR = maxR;
 
   var gv = getGrindValues(state.currentGrind);
@@ -1732,9 +1798,8 @@ function draw() {
     return hl === layerName ? 1 : 0.04;
   }
 
-  var bgColor = c('#110F0D', '#FFFFFF');
-  ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, w, h);
+  // transparent: the chart sits straight on the lab's coffee ground
+  ctx.clearRect(0, 0, w, h);
 
   // Dot grid
   ctx.fillStyle = c('rgba(255,255,255,0.025)', 'rgba(0,0,0,0.05)');
@@ -3425,6 +3490,8 @@ document.getElementById('recordBtn').addEventListener('click', function() {
 // ============================================================
 function tourStart() {
   if (tour.active) return;
+  var instEl = document.getElementById('instrument');
+  if (instEl) instEl.scrollIntoView({ behavior: 'instant', block: 'start' });
   tour.ambianceWasPlaying = ambiancePlaying;
   if (ambiancePlaying) stopAmbiance();
 
@@ -3692,6 +3759,9 @@ tourChapters.forEach(function(ch) {
 </script>
 
 <script src="lab.js"></script>
+<script src="story.js"></script>
+<script src="voices.js"></script>
+<script src="story-gl.js"></script>
 <script>
 (function () {
   var mq = window.matchMedia('(max-width: 700px)');

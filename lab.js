@@ -112,6 +112,13 @@
       txt(fmtTime(t), { x: xs(t), y: H - 9, class: 'lab-tick', 'text-anchor': t === 0 ? 'start' : t >= T ? 'end' : 'middle' }, svg);
     });
 
+    // hatch patterns (dark lines on the cream band, light lines on the roast band)
+    var defs = el('defs', {}, svg);
+    [[1, 'rgba(37,20,9,.38)'], [3, 'rgba(243,230,210,.34)']].forEach(function (h) {
+      var pat = el('pattern', { id: 'labHatch' + h[0], width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+      el('line', { x1: 0, y1: 0, x2: 0, y2: 4, stroke: h[1], 'stroke-width': 1.1 }, pat);
+    });
+
     // stacked areas
     var N = 120, cum = [];
     for (var i = 0; i <= N; i++) cum.push(extraction(brew, grind, i / N).parts);
@@ -122,6 +129,8 @@
       for (var i = 1; i <= N; i++) d += 'L' + xs(i / N * T).toFixed(1) + ',' + ys(top[i]).toFixed(1);
       for (var j = N; j >= 0; j--) d += 'L' + xs(j / N * T).toFixed(1) + ',' + ys(base[j]).toFixed(1);
       el('path', { d: d + 'Z', class: 'lab-stack s' + (gi + 1), 'data-g': gi }, svg);
+      // alternate bands carry a fine hatch so neighbours on the roast ramp stay distinct
+      if (gi === 1 || gi === 3) el('path', { d: d + 'Z', class: 'lab-hatch', fill: 'url(#labHatch' + gi + ')', 'data-g': gi }, svg);
       // direct label at the right end
       if (!narrow) {
         var mid = (top[N] + base[N]) / 2;
