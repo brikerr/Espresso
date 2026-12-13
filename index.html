@@ -1022,9 +1022,6 @@
       <h3>About the process</h3>
       <p>Every espresso shot is a 25-second chemistry experiment. Water at 93 degrees and 9 bars of pressure dissolves over 1,000 compounds from ground coffee in a precise sequence — bright acids first, then sugars and caramels, and finally bitter tannins. Understanding this sequence lets baristas dial in flavor by adjusting grind, dose, and time to land in the sweet spot between sour under-extraction and bitter over-extraction.</p>
     </div>
-    <div id="puck3dContainer">
-      <div class="rotate-hint"><span class="material-symbols-outlined">3d_rotation</span>Drag to rotate</div>
-    </div>
     <div class="tour-controls" id="tourControlsBar">
       <button class="tour-ctrl-btn" id="tourPauseBtn"><span class="material-symbols-outlined">pause</span></button>
       <button class="tour-ctrl-btn" id="tourSkipBtn"><span class="material-symbols-outlined">skip_next</span></button>
@@ -1090,7 +1087,10 @@
       <div class="story-beat" style="--h:115vh"><div class="k">Week 1 → 3 · Processing</div><h3>Inside are two seeds.</h3><p>Strip away skin and pulp and you find two seeds facing each other, flat side in, wrapped in parchment. This seed is the coffee bean.</p></div>
       <div class="story-beat" style="--h:125vh"><div class="k">Minute 0 → 12 · The roast</div><h3>Heat turns grass into coffee.</h3><p>In the drum the bean dries, yellows, then browns as sugars caramelise. Around 196 °C it cracks. It leaves bigger, lighter and full of CO₂.</p></div>
       <div class="story-beat" style="--h:85vh"><div class="k">3 seconds · The grind</div><h3>One bean, a thousand pieces.</h3><p>The burrs make two populations: fine dust that slows the water, and larger boulders that set the flow. They fall straight into the basket.</p></div>
-      <div class="story-beat" style="--h:70vh"><div class="k">Half a second · The tamp</div><h3>Eighteen grams, pressed flat.</h3><p>A level tamp leaves no easy path. Any weak spot becomes a channel, and water will find it.</p></div>
+      <div class="story-beat" style="--h:120vh"><div class="k">Half a second · The tamp</div><h3>Eighteen grams, pressed flat.</h3><p>A level tamp leaves no easy path. Any weak spot becomes a channel, and water will find it. Drag the puck to turn it: the streaks are channels, and a finer grind makes more of them.</p>
+        <div id="puck3dContainer" aria-label="3D cross-section of the puck. Drag to rotate; the grind buttons above change how it channels.">
+      <div class="rotate-hint"><span class="material-symbols-outlined">3d_rotation</span>Drag to rotate</div>
+    </div></div>
       <div class="story-beat" style="--h:85vh"><div class="k">Second 0 → 10 · Pre-infusion</div><h3>Nine bar of pressure.</h3><p>Hot water floods the puck. Acids and caffeine dissolve first, so the first drops are dark, thick and sharp.</p></div>
       <div class="story-beat" style="--h:150vh"><div class="k">Second 10 → 28 · Extraction</div><h3>The stream blonds as it runs.</h3><p>Sugars and body follow, then bitter compounds. As the puck gives up its solids, the stream pales from mahogany to honey.</p></div>
       <div class="story-beat" style="--h:85vh"><div class="k">Second 30 · The cup</div><h3>Thirty-six grams. Ten percent coffee.</h3><p>Trapped CO₂ and emulsified oils rise as crema. About a fifth of the ground coffee is now in the cup.</p></div>
@@ -1757,7 +1757,7 @@ function draw() {
   state.animTime2 = lerp(state.animTime2, cfg.time2, 0.06);
   state.animTime3 = lerp(state.animTime3, cfg.time3, 0.06);
 
-  var maxR = Math.min(cx, cy) * 0.80;
+  var maxR = Math.min(cx, cy) * 0.88;
   state.cx = cx; state.cy = cy; state.maxR = maxR;
 
   var gv = getGrindValues(state.currentGrind);
