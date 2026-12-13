@@ -73,6 +73,51 @@
     ' gl_FragColor=vec4(col*uAlpha,uAlpha);',
     '}'].join('\n');
 
+  // The ending, drawn from the cup outwards. uMode 0 = fill: you look down into the cup and the
+  // crema disc grows past the porcelain rim until it fills the screen. uMode 1 = spill: the cup
+  // overflows and a liquid front with a crema edge runs out across the page.
+  var END = ['precision mediump float;',
+    'uniform vec2 uRes;uniform float uTime;uniform vec2 uC;uniform float uR;uniform float uF;uniform float uMode;',
+    NOISE,
+    'vec3 cremaCol(vec2 q,float t){',
+    ' float f=fbm(q*3.4+vec2(fbm(q*1.8+t*.02),fbm(q*1.8-t*.017)));',
+    ' vec3 c=mix(vec3(.47,.25,.09),vec3(.80,.55,.27),smoothstep(.25,.8,f));',
+    ' float sp=smoothstep(.6,.7,fbm(q*16.-t*.015))*smoothstep(.35,.6,f);',
+    ' return mix(c,vec3(.32,.16,.06),sp*.5);}',
+    'void main(){',
+    ' vec2 px=gl_FragCoord.xy; vec2 v=px-uC; float d=length(v); float a=atan(v.y,v.x);',
+    ' vec3 col=vec3(0.); float alpha=0.;',
+    ' if(uMode<.5){',
+    // coordinates scale with the disc, so the texture grows with it: a push into the cup
+    '  vec2 q=v/max(uR,1.)*.55;',
+    '  float rimW=max(2.,uR*.11);',
+    '  float inside=1.-smoothstep(uR-1.5,uR+1.5,d);',
+    '  float rim=smoothstep(uR-1.5,uR+1.5,d)*(1.-smoothstep(uR+rimW-1.5,uR+rimW+1.5,d));',
+    '  float shadow=(1.-smoothstep(uR+rimW,uR+rimW*2.2,d))*.18*(1.-inside-rim);',
+    '  vec3 cr=cremaCol(q,uTime)*mix(.55,1.,smoothstep(0.,uR,d))*(1.-.25*smoothstep(uR*.8,uR,d));',
+    '  float lit=.5+.5*dot(normalize(v+1e-4),normalize(vec2(-.6,.8)));',
+    '  vec3 porc=mix(vec3(.86,.82,.76),vec3(.98,.96,.92),lit)*mix(1.,.9,smoothstep(uR,uR+rimW,d));',
+    '  col=cr*inside+porc*rim; alpha=inside+rim+shadow;',
+    ' } else {',
+    // a liquid front with lobes and runs, from the cup outward
+    '  vec2 dir=v/max(d,1.);',
+    '  float n=fbm(dir*1.4+vec2(3.,uTime*.08))-.5;',
+    '  float runs=pow(fbm(dir*3.2+vec2(9.,uTime*.04)),3.)*.6;',
+    '  float R=uR*(1.+.22*n+runs*smoothstep(0.,.5,uF));',
+    '  float body=1.-smoothstep(R-1.5,R+1.5,d);',
+    '  float edge=smoothstep(R-max(6.,uR*.05),R,d)*body;',
+    '  vec2 q=(px-.5*uRes)/uRes.y;',
+    '  vec3 coffee=mix(vec3(.18,.09,.035),vec3(.29,.15,.07),fbm(q*3.+uTime*.03));',
+    '  vec3 cr=cremaCol(q,uTime)*.6;',
+    '  vec3 inner=mix(coffee,cr,smoothstep(.55,1.,uF));',
+    '  float sheen=pow(max(0.,1.-abs(d-R*.92)/(uR*.06+4.)),2.)*.25*body;',
+    '  col=mix(inner,vec3(.80,.55,.27),edge)+sheen; alpha=body;',
+    '  float wet=(1.-smoothstep(R,R+10.,d))*(1.-body)*.12; col+=vec3(.2,.1,.04)*wet; alpha+=wet;',
+    ' }',
+    ' alpha*=smoothstep(0.,.08,uF); col=min(col,vec3(1.));',
+    ' gl_FragColor=vec4(col*alpha,alpha);',
+    '}'].join('\n');
+
   function make(canvas, frag, uniforms) {
     var gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
     if (!gl) return null;
@@ -105,12 +150,16 @@
   stage.insertBefore(inkC, stage.firstChild);
   var cremaC = document.createElement('canvas'); cremaC.className = 'story-gl story-gl-crema'; cremaC.setAttribute('aria-hidden', 'true');
   outro.insertBefore(cremaC, outro.firstChild);
+  var endC = document.createElement('canvas'); endC.className = 'story-gl story-gl-end'; endC.setAttribute('aria-hidden', 'true');
+  root.appendChild(endC);
   var ink = make(inkC, INK, ['uRes', 'uTime', 'uInk', 'uAmt', 'uScale']);
-  var crema = make(cremaC, CREMA, ['uRes', 'uTime', 'uAlpha', 'uCell']);
+  var end = make(endC, END, ['uRes', 'uTime', 'uC', 'uR', 'uF', 'uMode']);
+  if (!end) endC.remove();
+  var crema = null; // the end layer draws the crema under the ending now
   if (!ink) inkC.remove();
-  if (!crema) cremaC.remove();
-  if (!ink && !crema) return;
-  root.classList.add('has-gl');
+  cremaC.remove();
+  if (!ink && !crema && !end) return;
+  if (end) root.classList.add('has-gl');
 
   // ink colour follows the story: ripening fruit, then the roast ramp, then sepia
   function hex(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
@@ -155,6 +204,22 @@
         cg.uniform1f(crema.u.uTime, time); cg.uniform1f(crema.u.uAlpha, so);
         cg.uniform1f(crema.u.uCell, 58 - 22 * Math.min(1, rest / 45)); // bubbles merge and grow over ~45 s
         crema.draw();
+      }
+    }
+    var e = root.__end;
+    if (end && end.ok() && e) {
+      if (e.f <= 0 || e.tb <= 0) { endC.style.display = 'none'; }
+      else {
+        endC.style.display = 'block'; endC.style.height = Math.min(innerHeight, e.tb) + 'px';
+        var dd = end.size(0.75), eg = end.gl, H = endC.height;
+        var ef = e.f, k = ef < .5 ? 4 * ef * ef * ef : 1 - Math.pow(-2 * ef + 2, 3) / 2;
+        var Rmax = Math.hypot(innerWidth, innerHeight) * (e.mode === 'spill' ? 1.25 : 1.1);
+        eg.clearColor(0, 0, 0, 0); eg.clear(eg.COLOR_BUFFER_BIT);
+        eg.uniform1f(end.u.uTime, time); eg.uniform1f(end.u.uF, ef);
+        eg.uniform1f(end.u.uMode, e.mode === 'spill' ? 1 : 0);
+        eg.uniform2f(end.u.uC, e.x * dd, H - e.y * dd);
+        eg.uniform1f(end.u.uR, (e.r + (Rmax - e.r) * k) * dd);
+        end.draw();
       }
     }
     if (visible && !reduce) raf = requestAnimationFrame(frame);

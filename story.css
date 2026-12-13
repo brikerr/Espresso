@@ -42,13 +42,9 @@
 .story-outro > :not(canvas) { position: relative; z-index: 1; opacity: var(--so, 1); transform: translateY(calc((1 - var(--so, 1)) * 16px)); }
 /* ENDING — the shot pours over the screen, and the page beneath is coffee */
 #story { --coffee: #2E1709; --coffee-2: #4A2611; --cream: #F3E6D2; --crema: #C98A2B; }
-.story-flood { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
-.story-pour { position: absolute; top: 0; border-radius: 0 0 40% 40%;
-  background: linear-gradient(90deg, var(--coffee-2), #6A3416 45%, var(--coffee-2)); }
-.story-fill { position: absolute; left: 0; right: 0; background: linear-gradient(180deg, var(--coffee-2) 0, var(--coffee) 32px, var(--coffee) 100%); }
-.story-wave { position: absolute; left: 0; top: -38px; width: 100%; height: 40px; display: block; }
-.story-wave .w-crema { fill: var(--crema); opacity: .9; }
-.story-wave .w-coffee { fill: var(--coffee-2); }
+.story-flood { position: fixed; left: 0; right: 0; top: 0; height: 100vh; z-index: 40; pointer-events: none; display: none;
+  background: radial-gradient(circle at 50% 50%, #5A3016 0, var(--coffee) 70%); }
+.story-gl.story-gl-end { position: fixed; inset: auto; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; display: none; }
 .story-outro {
   position: relative; z-index: 41; margin-top: -100vh;
   background: linear-gradient(180deg, transparent 0, transparent 100vh, var(--coffee) 100vh);
@@ -130,3 +126,5 @@ body.tour-active .story-cue { opacity: 0; pointer-events: none; }
 #story #puck3dContainer .rotate-hint { bottom: -6px; }
 body.inspector-open #story #puck3dContainer, body.tour-active #story #puck3dContainer { opacity: 1 !important; pointer-events: auto; }
 @media (max-width: 820px) { #story #puck3dContainer { width: 100%; height: 260px; } }
+.so-line, .so-stats, .so-lab { text-shadow: 0 1px 24px rgba(30,14,4,.55); }
+.so-lab { text-shadow: none; box-shadow: 0 2px 18px rgba(30,14,4,.35); }

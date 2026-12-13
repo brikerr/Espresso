@@ -190,27 +190,22 @@ function frame(){raf=0;var t=window.__storyT!=null?window.__storyT:progress();re
  var mid=innerHeight*.6;beatsEls.forEach(function(b){var rr=b.getBoundingClientRect();b.classList.toggle('on',rr.top<mid&&rr.bottom>mid*.5);});
  if(visible)raf=requestAnimationFrame(frame);}
 new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(frame);},{rootMargin:'200px 0px'}).observe(story);
-// ---------- the ending: the shot pours over the whole screen ----------
+// ---------- the ending: the cup fills the screen (?ending=fill, default) or spills over it (?ending=spill) ----------
+// story-gl.js draws it with a shader from root.__end; without WebGL a coffee disc grows from the cup instead.
+var MODE=(/[?&]ending=spill\b/.test(location.search))?'spill':'fill';root.setAttribute('data-ending',MODE);
 var flood=document.createElement('div');flood.className='story-flood';flood.setAttribute('aria-hidden','true');
-flood.innerHTML='<div class="story-pour"></div><div class="story-fill"><svg class="story-wave" viewBox="0 0 1000 40" preserveAspectRatio="none"><path class="w-crema"/><path class="w-coffee"/></svg></div>';
 root.appendChild(flood);
-var pourEl=flood.querySelector('.story-pour'),fillEl=flood.querySelector('.story-fill'),wC=flood.querySelector('.w-crema'),wK=flood.querySelector('.w-coffee');
 var sceneEl=document.getElementById('storyScene');
-function wave(ph,amp,base){var d='M0,40 L0,'+base;for(var x=0;x<=1000;x+=25){d+=' L'+x+','+(base+Math.sin(x/90+ph)*amp+Math.sin(x/37-ph*1.3)*amp*.4).toFixed(1);}return d+' L1000,40 Z';}
 function renderFlood(T){
- var f=ramp(T,.86,1),vh=innerHeight,tb=story.getBoundingClientRect().bottom;
- if(f<=0||tb<=0){flood.style.display='none';return;}
- flood.style.display='block';
- var sb=sceneEl.getBoundingClientRect(),cx=sb.left+sb.width/2;
- var level=ease(ramp(f,.12,.72)),top=vh*(1-level)-24;
- var bottom=Math.min(vh,tb);
- fillEl.style.top=top+'px';fillEl.style.height=Math.max(0,bottom-top)+'px';
- var pw=lerp(3,56,ease(ramp(f,0,.35)));
- pourEl.style.left=(cx-pw/2)+'px';pourEl.style.width=pw+'px';
- pourEl.style.height=Math.max(0,Math.min(bottom,top+30))*ramp(f,0,.08)+'px';
- pourEl.style.opacity=1-ramp(f,.8,.95);
- var ph=performance.now()/700;wC.setAttribute('d',wave(ph,4,14));wK.setAttribute('d',wave(ph+.6,3.5,22));
- ro.style.opacity=1-ramp(T,.86,.9);
+ var f=ramp(T,.85,.985),vh=innerHeight,vw=innerWidth,tb=story.getBoundingClientRect().bottom;
+ var cr=crema.getBoundingClientRect();
+ var e=root.__end||(root.__end={});
+ e.x=cr.left+cr.width/2;e.y=cr.top+cr.height/2;e.r=Math.max(10,cr.width/2);e.f=f;e.tb=tb;e.mode=MODE;
+ ro.style.opacity=1-ramp(T,.85,.88);
+ if(f<=0||tb<=0||root.classList.contains('has-gl')){flood.style.display='none';return;}
+ var R=lerp(e.r,Math.hypot(vw,vh)*1.05,ease(f));
+ flood.style.display='block';flood.style.height=Math.min(vh,tb)+'px';
+ flood.style.clipPath='circle('+R.toFixed(1)+'px at '+e.x.toFixed(1)+'px '+e.y.toFixed(1)+'px)';
 }
 var outro=root.querySelector('.story-outro');
 var _render=render;render=function(T){root.__storyT=T;_render(T);renderFlood(T);if(outro)outro.style.setProperty('--so',ramp(T,.93,1).toFixed(3));};
