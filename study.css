@@ -120,3 +120,19 @@ body.in-story:not(.tour-active) .sc-mode {visibility:visible}
 #story .sc-note {display:none}
 @media(max-width:820px){#story .sc-nav .sc-play {width:35px;padding:0}#story .sc-play span {display:none}#story .sc-mode{gap:2px}}
 @media(max-width:380px){#story .sc-nav{left:3vw;right:3vw}#story .sc-nav>.sc-btn{width:31px;min-height:32px}#story .sc-count{font-size:9px}}
+
+/* Once the engraving is hidden its exit zoom must not widen the lab. */
+#story.is-sculpted #storyScene,
+#story #storyScene[style*="visibility: hidden"] {transform:none!important}
+
+@media(max-width:820px){
+  /* The two mode labels share the mobile nav with circular arrow controls. */
+  #story .sc-nav .sc-mode .sc-btn {
+    width:auto;flex:none;border:0;border-radius:0;padding-inline:7px;
+  }
+  #story .sc-nav .sc-mode {gap:4px}
+}
+@media(max-width:355px){
+  #story .sc-nav .sc-mode .sc-btn {padding-inline:4px}
+  #story .sc-nav .sc-mode {gap:1px}
+}
