@@ -90,7 +90,7 @@
     var host = document.getElementById('labExtraction');
     if (!host) return;
     var W = host.clientWidth || 900, narrow = W < 640;
-    var H = narrow ? 320 : 420, padL = 44, padR = narrow ? 12 : 170, padT = 30, padB = 30;
+    var H = narrow ? 248 : 328, padL = 44, padR = narrow ? 12 : 170, padT = 30, padB = 30;
     var pw = W - padL - padR, ph = H - padT - padB;
     var brew = state.activeBrew, c = cfg(), T = c.time3, grind = grindNow();
     var yMax = 28;
@@ -104,17 +104,17 @@
     var bounds = [0, c.time1, c.time2, c.time3];
     for (var pi = 0; pi < 3; pi++) {
       el('rect', { x: xs(bounds[pi]), y: padT, width: xs(bounds[pi + 1]) - xs(bounds[pi]), height: ph, class: pi % 2 ? 'lab-band alt' : 'lab-band' }, svg);
-      txt('Phase ' + (pi + 1) + ' · ' + c.phaseNames[pi], { x: xs(bounds[pi]) + 6, y: padT - 9, class: 'lab-ptitle sm' }, svg);
+      txt(narrow ? '0'+(pi+1) : '0'+(pi+1)+'  /  '+c.phaseNames[pi], { x: xs(bounds[pi]) + 3, y: padT - 9, class: 'lab-ptitle sm' }, svg);
     }
     // target band (ideal yield 18–22%)
     el('rect', { x: padL, y: ys(22), width: pw, height: ys(18) - ys(22), class: 'lab-target' }, svg);
-    txt('Ideal yield 18–22%', { x: padL + 6, y: ys(22) + 12, class: 'lab-fdepth' }, svg);
+    txt('18–22% reference', { x: padL + 6, y: ys(22) + 12, class: 'lab-fdepth' }, svg);
     // grid
     [0, 5, 10, 15, 20, 25].forEach(function (v) {
       el('line', { x1: padL, x2: padL + pw, y1: ys(v), y2: ys(v), class: v ? 'lab-grid' : 'lab-axis' }, svg);
       txt(v + '%', { x: padL - 6, y: ys(v) + 3, class: 'lab-tick', 'text-anchor': 'end' }, svg);
     });
-    timeTicks(T).forEach(function (t) {
+    timeTicks(T).filter((t,i,a)=>i===a.length-1||!narrow||i%2===0&&i<a.length-2).forEach(function (t) {
       txt(fmtTime(t), { x: xs(t), y: H - 9, class: 'lab-tick', 'text-anchor': t === 0 ? 'start' : t >= T ? 'end' : 'middle' }, svg);
     });
 
@@ -158,90 +158,49 @@
     var dot = el('circle', { r: 4, class: 'lab-dot' }, cross);
     var hit = el('rect', { x: padL, y: padT, width: pw, height: ph, fill: 'transparent', style: 'cursor:crosshair' }, svg);
     var readout = document.getElementById('labExtReadout');
-    var lastTn = null;
-    function focus(gi) {
-      var g = gi == null ? EXT.lock : gi;
-      svg.classList.toggle('focusing', g != null);
-      svg.querySelectorAll('[data-g]').forEach(function (n) { n.classList.toggle('focus', +n.getAttribute('data-g') === g); });
-      var lg = readout.querySelector('.lab-legend');
-      if (lg) { lg.classList.toggle('focusing', g != null); lg.querySelectorAll('[data-g]').forEach(function (n) { n.classList.toggle('on', +n.getAttribute('data-g') === g); }); }
+    let lock=null;
+    readout.innerHTML='<div class="cx-total"></div><div class="cx-legend">'+GROUPS.map((g,i)=>'<button type="button" aria-pressed="false"><i class="sw s'+(i+1)+'"></i>'+g.name+' <b></b></button>').join('')+'</div>';
+    const labels=readout.querySelectorAll('button'),values=readout.querySelectorAll('b');
+    function focus(group){
+      let active=group==null?lock:group;
+      svg.classList.toggle('focusing',active!=null);
+      svg.querySelectorAll('[data-g]').forEach(n=>n.classList.toggle('focus',+n.dataset.g===active));
+      labels.forEach((b,i)=>{b.setAttribute('aria-pressed',lock===i);b.classList.toggle('dim',active!=null&&active!==i)});
     }
-    function idle() {
-      if (EXT.pinT != null) { setT(EXT.pinT, true); return; }
-      cross.style.display = 'none';
-      readout.innerHTML = legendHTML();
-      wireLegend(); focus(null);
+    function wire(b,i){
+      b.onmouseenter=()=>focus(i);b.onmouseleave=()=>focus(null);
+      b.onclick=()=>{lock=lock===i?null:i;focus(null)};
     }
-    function wireLegend() {
-      readout.querySelectorAll('.lab-legend [data-g]').forEach(function (n) {
-        var gi = +n.getAttribute('data-g');
-        n.addEventListener('mouseenter', function () { focus(gi); });
-        n.addEventListener('mouseleave', function () { focus(null); });
-        n.addEventListener('click', function () { EXT.lock = EXT.lock === gi ? null : gi; focus(null); });
-      });
-    }
-    function setT(tn, external) {
-      lastTn = tn;
-      var ex = extraction(brew, grind, tn);
-      cross.style.display = '';
-      vline.setAttribute('x1', xs(tn * T)); vline.setAttribute('x2', xs(tn * T));
-      dot.setAttribute('cx', xs(tn * T)); dot.setAttribute('cy', ys(ex.total));
-      var tds = ex.total / rEff(brew), g = EXT.hover != null ? EXT.hover : EXT.lock;
-      readout.innerHTML = (EXT.pinT != null ? '<span class="lab-pin">Pinned</span>' : '') + '<span><b>' + fmtTime(tn * T) + '</b></span><span>Yield <b>' + ex.total.toFixed(1) + '%</b></span>' +
-        '<span>TDS if stopped here <b>' + tds.toFixed(tds < 3 ? 2 : 1) + '%</b></span>' +
-        (g != null
-          ? '<span><i class="sw s' + (g + 1) + '"></i>' + GROUPS[g].name + ' <b>' + ex.parts[g].toFixed(2) + '% of dose</b></span><span><b>' + Math.round(ex.parts[g] / GROUPS[g].emax * 100) + '%</b> of what it can give</span><span><b>' + Math.round(ex.parts[g] / ex.total * 100 || 0) + '%</b> of the cup</span>'
-          : GROUPS.map(function (gg, gi) { return '<span><i class="sw s' + (gi + 1) + '"></i>' + gg.name + ' <b>' + Math.round(ex.parts[gi] / ex.total * 100 || 0) + '%</b></span>'; }).join(''));
-      if (!external && LINK.trace) LINK.trace(tn);
-    }
-    function move(e) {
-      var r = svg.getBoundingClientRect();
-      var cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left, cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
-      var tn = Math.max(0, Math.min(1, (cx - padL) / pw));
-      // which band is under the pointer?
-      var idx = Math.round(tn * N), v = (padT + ph - cy) / ph * yMax, gi = null;
-      for (var k = 0; k < GROUPS.length; k++) { if (v <= tops[idx][k]) { gi = k; break; } }
-      EXT.hover = gi; focus(gi);
-      if (EXT.pinT == null) setT(tn);
-      else setT(EXT.pinT, true);
-    }
-    hit.addEventListener('mousemove', move);
-    hit.addEventListener('touchmove', function (e) { move(e); e.preventDefault(); }, { passive: false });
-    hit.addEventListener('mouseleave', function () { EXT.hover = null; idle(); if (LINK.trace && EXT.pinT == null) LINK.trace(null); });
-    hit.addEventListener('click', function () {
-      if (EXT.pinT != null) { EXT.pinT = null; EXT.lock = null; svg.classList.remove('lab-pinned'); if (lastTn != null) setT(lastTn); return; }
-      EXT.pinT = lastTn; EXT.lock = EXT.hover; svg.classList.add('lab-pinned'); setT(EXT.pinT, true); focus(null);
+    labels.forEach(wire);
+    svg.querySelectorAll('.lab-slabel[data-g]').forEach(n=>wire(n,+n.dataset.g));
+    LINK.ext=tn=>{
+      const ex=extraction(brew,grind,tn);
+      cross.style.display='';
+      vline.setAttribute('x1',xs(tn*T));vline.setAttribute('x2',xs(tn*T));
+      dot.setAttribute('cx',xs(tn*T));dot.setAttribute('cy',ys(ex.total));
+      const total=ex.total*parseFloat(c.dose)/100;
+      readout.firstChild.textContent=(pinned&&!running?'Held  ·  ':'')+clock(tn*T)+'  ·  '+ex.total.toFixed(1)+'% yield  ·  '+total.toFixed(2)+' g dissolved';
+      values.forEach((b,i)=>b.textContent=(ex.parts[i]*parseFloat(c.dose)/100).toFixed(2)+' g');
+    };
+    bindChart(hit,svg,padL,pw,(t,cy)=>{
+      if(t==null){focus(null);return}
+      const height=(padT+ph-cy)/ph*yMax;
+      const gi=tops[Math.round(t*N)].findIndex(v=>height<=v);
+      focus(gi<0?null:gi);
     });
-    svg.querySelectorAll('.lab-slabel[data-g]').forEach(function (n) {
-      var gi = +n.getAttribute('data-g');
-      n.addEventListener('mouseenter', function () { EXT.hover = gi; focus(gi); });
-      n.addEventListener('mouseleave', function () { EXT.hover = null; focus(null); });
-      n.addEventListener('click', function () { EXT.lock = EXT.lock === gi ? null : gi; focus(null); });
-    });
-    reserve(readout, function () { setT(1, true); }, idle);
-    LINK.ext = function (tn) { if (EXT.pinT != null) return; if (tn == null) idle(); else setT(tn, true); };
-    if (EXT.pinT != null) svg.classList.add('lab-pinned');
-    idle();
   }
-  var EXT = { pinT: null, lock: null, hover: null };
-  var LINK = { ext: null, trace: null };
-  function legendHTML() {
-    return '<span class="lab-legend">' + GROUPS.map(function (g, gi) {
-      return '<span data-g="' + gi + '"><i class="sw s' + (gi + 1) + '"></i>' + g.name + '</span>';
-    }).join('') + '</span>';
-  }
-
+  const LINK={};
   // ============================================================
   // 2. BREWING CONTROL CHART
   // ============================================================
   function drawControl() {
     var host = document.getElementById('labControl');
     if (!host) return;
-    var W = host.clientWidth || 420, H = 380, padL = 48, padR = 16, padT = 28, padB = 36;
+    var W = host.clientWidth || 420, H = W<370?245:306, padL = 48, padR = 16, padT = 28, padB = 36;
     var pw = W - padL - padR, ph = H - padT - padB;
     var brew = state.activeBrew, isEsp = brew === 'espresso';
-    var x0 = 14, x1 = 26;
-    var y0 = isEsp ? 6 : 0.9, y1 = isEsp ? 14 : 1.8;
+    var x0 = 13, x1 = 27;
+    var y0 = isEsp ? 6 : 0.8, y1 = isEsp ? 14 : 1.95;
     var tgt = isEsp ? [8, 12] : [1.15, 1.35];
     var xs = function (v) { return padL + (v - x0) / (x1 - x0) * pw; };
     var ys = function (v) { return padT + ph - (v - y0) / (y1 - y0) * ph; };
@@ -252,11 +211,6 @@
     el('rect', { x: padL, y: padT, width: pw, height: ph }, clip);
     // target box
     el('rect', { x: xs(18), y: ys(tgt[1]), width: xs(22) - xs(18), height: ys(tgt[0]) - ys(tgt[1]), class: 'lab-target box' }, svg);
-    txt('Ideal', { x: xs(18) + 6, y: ys(tgt[1]) + 13, class: 'lab-flabel' }, svg);
-    // region labels
-    var rl = [['Strong · sour', x0 + 0.3, y1, 'start', 14], ['Strong · bitter', x1 - 0.3, y1, 'end', 14],
-      ['Weak · sour', x0 + 0.3, y0, 'start', -6], ['Weak · bitter', x1 - 0.3, y0, 'end', -6]];
-    rl.forEach(function (r) { txt(r[0], { x: xs(r[1]), y: ys(r[2]) + r[4], class: 'lab-region', 'text-anchor': r[3] }, svg); });
     // grid + ticks
     [16, 18, 20, 22, 24].forEach(function (v) {
       el('line', { x1: xs(v), x2: xs(v), y1: padT, y2: padT + ph, class: 'lab-grid' }, svg);
@@ -274,7 +228,7 @@
     Rs.forEach(function (R) {
       el('line', { x1: xs(x0), y1: ys(x0 / R), x2: xs(x1), y2: ys(x1 / R), class: 'lab-iso' }, gr);
       var lx = Math.min(x1 - 0.2, y1 * R - 0.2), ly = lx / R;
-      if (ly > y0 && ly < y1 - (y1 - y0) * 0.1) txt('1:' + R, { x: xs(lx) - 3, y: ys(ly) - 4, class: 'lab-tick', 'text-anchor': 'end' }, gr);
+      if (W>351 && ly > y0 && ly < y1 - (y1 - y0) * 0.1) txt('1:' + R, { x: xs(lx) - 3, y: ys(ly) - 4, class: 'lab-tick', 'text-anchor': 'end' }, gr);
     });
     // the four grinds for this method, joined
     var R = rEff(brew), pts = GRIND_NAMES.map(function (n, gi) {
@@ -287,7 +241,11 @@
       var on = p.gi === cur;
       var cx = Math.max(padL + 4, Math.min(padL + pw - 4, xs(p.ey))), cy = Math.max(padT + 4, Math.min(padT + ph - 4, ys(p.tds)));
       var dEl = el('circle', { cx: cx, cy: cy, r: on ? 6.5 : 4.5, class: on ? 'lab-feat on' : 'lab-feat' }, svg);
-      txt(GRIND_NAMES[p.gi], { x: cx + 9, y: cy + (p.gi % 2 ? 13 : -7), class: on ? 'lab-flabel' : 'lab-fdepth' }, svg);
+      if(on){
+        el('circle',{cx,cy,r:11,fill:'none',stroke:'var(--primary)',opacity:'.52'},svg);
+        const above=cy>padT+40;
+        txt(GRIND_NAMES[cur],{x:cx+(above?-12:12),y:cy+(above?-20:25),'text-anchor':above?'end':'start',class:'lab-flabel'},svg);
+      }
       var hitc = el('circle', { cx: cx, cy: cy, r: 14, fill: 'transparent', style: 'cursor:pointer' }, svg);
       hitc.addEventListener('mouseenter', function () {
         tip.innerHTML = '<span><b>' + GRIND_NAMES[p.gi] + '</b></span><span>Yield <b>' + p.ey.toFixed(1) + '%</b></span><span>TDS <b>' + p.tds.toFixed(isEsp ? 1 : 2) + '%</b></span><span>' + verdict(p.ey, p.tds, tgt) + '</span>';
@@ -300,14 +258,14 @@
     });
     function ctlIdle() {
       var p = pts[cur];
-      tip.innerHTML = '<span>Your grind: <b>' + GRIND_NAMES[cur] + '</b></span><span>Yield <b>' + p.ey.toFixed(1) + '%</b></span><span>TDS <b>' + p.tds.toFixed(isEsp ? 1 : 2) + '%</b></span><span>' + verdict(p.ey, p.tds, tgt) + '</span>';
+      tip.innerHTML = '<span><b>' + GRIND_NAMES[cur] + '</b></span><span>Yield <b>' + p.ey.toFixed(1) + '%</b></span><span>TDS <b>' + p.tds.toFixed(isEsp ? 1 : 2) + '%</b></span><span>' + verdict(p.ey, p.tds, tgt) + '</span>';
     }
     ctlIdle();
   }
   function verdict(ey, tds, tgt) {
     var e = ey < 18 ? 'under-extracted' : ey > 22 ? 'over-extracted' : 'balanced';
     var s = tds < tgt[0] ? 'weak' : tds > tgt[1] ? 'strong' : 'in range';
-    return e === 'balanced' && s === 'in range' ? '<b>In the ideal box</b>' : '<b>' + s.charAt(0).toUpperCase() + s.slice(1) + ', ' + e + '</b>';
+    return e === 'balanced' && s === 'in range' ? '<b>Within reference</b>' : '<b>' + s.charAt(0).toUpperCase() + s.slice(1) + ', ' + e + '</b>';
   }
 
   // ============================================================
@@ -327,7 +285,7 @@
   function drawPSD() {
     var host = document.getElementById('labPSD');
     if (!host) return;
-    var W = host.clientWidth || 420, H = 380, padL = 14, padR = 14, padT = 26, padB = 36;
+    var W = host.clientWidth || 420, H = W<370?245:306, padL = 14, padR = 14, padT = 26, padB = 36;
     var pw = W - padL - padR, ph = H - padT - padB;
     var lo = 1, hi = 3.4; // log10 microns: 10 µm to 2.5 mm
     var xs = function (d) { return padL + (Math.log10(d) - lo) / (hi - lo) * pw; };
@@ -346,24 +304,28 @@
     order.forEach(function (gi) {
       var d = '';
       for (var l = 0; l <= 160; l++) { var um = Math.pow(10, lo + l / 160 * (hi - lo)); d += (l ? 'L' : 'M') + xs(um).toFixed(1) + ',' + ys(psd(gi, um)).toFixed(1); }
-      if (gi === cur) el('path', { d: d + 'L' + xs(Math.pow(10, hi)) + ',' + ys(0) + 'L' + xs(Math.pow(10, lo)) + ',' + ys(0) + 'Z', class: 'lab-area' }, svg);
+      if (gi === cur) el('path', { 'pointer-events':'none', d: d + 'L' + xs(Math.pow(10, hi)) + ',' + ys(0) + 'L' + xs(Math.pow(10, lo)) + ',' + ys(0) + 'Z', class: 'lab-area' }, svg);
       el('path', gi === cur ? { d: d, class: 'lab-line draw', pathLength: 1 } : { d: d, class: 'lab-ghost', 'data-g': gi }, svg);
       if (gi !== cur) {
         var ch = el('path', { d: d, class: 'lab-curvehit' }, svg);
         ch.addEventListener('mouseenter', function () {
           svg.querySelector('.lab-ghost[data-g="' + gi + '"]').classList.add('hot');
-          document.getElementById('labPSDTip').innerHTML = '<span><b>' + GRIND_NAMES[gi] + '</b> &middot; peak ' + MODE_UM[gi] + ' \u00b5m &middot; fines ' + Math.round(FINES[gi] * 100) + '% &middot; surface area ' + (surfaceIndex(gi) / surfaceIndex(2)).toFixed(2) + '\u00d7 medium</span>';
+          document.getElementById('labPSDTip').innerHTML = '<span><b>' + GRIND_NAMES[gi] + '</b> &middot; peak ' + MODE_UM[gi] + ' \u00b5m &middot; surface index ' + (surfaceIndex(gi) / surfaceIndex(2)).toFixed(2) + '\u00d7 medium</span>';
         });
         ch.addEventListener('mouseleave', function () { svg.querySelectorAll('.lab-ghost.hot').forEach(function (n) { n.classList.remove('hot'); }); psdIdle(); });
         ch.addEventListener('click', function () { var b = document.querySelector('#grindGroup .gbtn[data-grind="' + gi + '"]'); if (b) b.click(); });
       }
       var px = xs(MODE_UM[gi]), py = ys(psd(gi, MODE_UM[gi]));
-      txt(GRIND_NAMES[gi], { x: px, y: py - 7, class: gi === cur ? 'lab-flabel' : 'lab-fdepth', 'text-anchor': 'middle' }, svg);
+      if(gi===cur){
+        el('circle',{cx:px,cy:py,r:4.5,class:'lab-dot'},svg);
+        txt(MODE_UM[gi]+' µm',{x:px,y:py-13,class:'lab-flabel','text-anchor':'middle'},svg);
+      }
     });
+    txt('Relative amount',{x:padL,y:13,class:'lab-punit'},svg);
     txt('Fines', { x: xs(45), y: ys(psd(cur, 45)) - 8, class: 'lab-fdepth', 'text-anchor': 'middle' }, svg);
     function psdIdle() {
     var si = surfaceIndex(cur) / surfaceIndex(2);
-    document.getElementById('labPSDTip').innerHTML = '<span>Peak <b>' + MODE_UM[cur] + ' µm</b></span><span>Fines <b>' + Math.round(FINES[cur] * 100) + '%</b> of mass</span><span>Surface area <b>' + si.toFixed(2) + '×</b> medium</span>';
+    document.getElementById('labPSDTip').innerHTML = '<span>Peak <b>' + MODE_UM[cur] + ' µm</b></span><span>Surface index <b>' + si.toFixed(2) + '×</b> medium</span>';
     }
     psdIdle();
   }
@@ -397,7 +359,7 @@
     var host = document.getElementById('labTrace');
     if (!host) return;
     var W = host.clientWidth || 900, narrow = W < 640;
-    var padL = 48, padR = narrow ? 12 : 130, padT = 16, gap = 40, h1 = 250, h2 = 100, padB = 28;
+    var padL = 48, padR = narrow ? 12 : 130, padT = 16, gap = 46, h1 = narrow?168:212, h2 = 96, padB = 28;
     var H = padT + h1 + gap + h2 + padB, pw = W - padL - padR;
     var brew = state.activeBrew, c = cfg(), T = c.time3, grind = grindNow(), isEsp = brew === 'espresso';
     var N = 160, S = [];
@@ -423,6 +385,8 @@
       txt(g + ' g', { x: padL - 6, y: y1(g) + 3, class: 'lab-tick', 'text-anchor': 'end' }, svg);
     });
     function line(key, ys) { return S.map(function (s, i) { return (i ? 'L' : 'M') + xs(i / N * T).toFixed(1) + ',' + ys(s[key]).toFixed(1); }).join(''); }
+    const gapShape=line('inn', y1)+S.slice().reverse().map((point,i)=>'L'+xs((1-i/N)*T).toFixed(1)+','+y1(point.out).toFixed(1)).join('')+'Z';
+    el('path',{d:gapShape,fill:'var(--primary)',opacity:'.114'},svg);
     el('path', { d: line('inn', y1), class: 'lab-line2' }, svg);
     el('path', { d: line('out', y1), class: 'lab-line draw', pathLength: 1 }, svg);
     var last = S[N];
@@ -438,7 +402,7 @@
     el('line', { x1: padL, x2: padL + pw, y1: top2 + h2, y2: top2 + h2, class: 'lab-axis' }, svg);
     el('path', { d: line('aux', y2), class: 'lab-line3' }, svg);
     txt(isEsp ? 'Pump pressure' : 'Slurry temperature', { x: padL, y: top2 - 8, class: 'lab-ptitle sm' }, svg);
-    timeTicks(T).forEach(function (t) {
+    timeTicks(T).filter((t,i,a)=>i===a.length-1||!narrow||i%2===0&&i<a.length-2).forEach(function (t) {
       txt(fmtTime(t), { x: xs(t), y: H - 8, class: 'lab-tick', 'text-anchor': t === 0 ? 'start' : t >= T ? 'end' : 'middle' }, svg);
     });
     // crosshair
@@ -458,21 +422,11 @@
       d2.setAttribute('cx', x); d2.setAttribute('cy', y1(s.out));
       d3.setAttribute('cx', x); d3.setAttribute('cy', y2(s.aux));
       var ph = phaseIdx(tn * T);
-      tip.innerHTML = '<span><b>' + fmtTime(tn * T) + '</b> &middot; Phase ' + ph + ' (' + c.phaseNames[ph - 1] + ')</span><span>Water in <b>' + Math.round(s.inn) + ' g</b></span><span>Coffee out <b>' + Math.round(s.out) + ' g</b></span><span>Held in grounds <b>' + Math.max(0, Math.round(s.inn - s.out)) + ' g</b></span><span>' +
+      tip.innerHTML = '<span><b>' + (pinned&&!running?'Held · ':'') + fmtTime(tn * T) + '</b> &middot; Phase ' + ph + ' (' + c.phaseNames[ph - 1] + ')</span><span><i class="ln l2"></i>Water in <b>' + s.inn.toFixed(1) + ' g</b></span><span><i class="ln"></i>Coffee out <b>' + s.out.toFixed(1) + ' g</b></span><span>Difference <b>' + Math.max(0,s.inn-s.out).toFixed(1) + ' g</b></span><span>' +
         (isEsp ? 'Pressure <b>' + s.aux.toFixed(1) + ' bar</b>' : 'Slurry <b>' + s.aux.toFixed(0) + '°C</b>') + '</span>';
       if (!external && LINK.ext) LINK.ext(tn);
     }
-    function move(e) {
-      var r = svg.getBoundingClientRect();
-      var tn = Math.max(0, Math.min(1, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left - padL) / pw));
-      setT(tn);
-    }
-    hit.addEventListener('mousemove', move);
-    hit.addEventListener('touchmove', function (e) { move(e); e.preventDefault(); }, { passive: false });
-    hit.addEventListener('mouseleave', function () { cross.style.display = 'none'; idle(); if (LINK.ext) LINK.ext(null); });
-    hit.addEventListener('click', function () {
-      var a = document.getElementById('labExtraction'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
+    bindChart(hit,svg,padL,pw);
     LINK.trace = function (tn) { setT(tn, true); };
     reserve(tip, function () { setT(1, true); cross.style.display = 'none'; }, idle);
     idle();
@@ -511,9 +465,10 @@
         return '<li><i class="sw s' + (r.i + 1) + '"></i>' + GROUPS[r.i].name + '<b>' + Math.round(r.v / gainedTot * 100) + '%</b></li>';
       }).join('') + '</ul>' +
       '<ul class="insp-items">' + info.items.slice(0, 3).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
-      '<a href="#lab" class="insp-link">See the full extraction curve <span class="material-symbols-outlined">south</span></a>';
+      '<a href="#composition" class="insp-link">See the full extraction curve <span class="material-symbols-outlined">south</span></a>';
     box.classList.add('open');
     document.body.classList.add('inspector-open');
+    box.querySelector('.insp-link').onclick=()=>{seek(b[ph]/cfg().time3,true);closeInspector()};
     box.querySelector('.insp-close').addEventListener('click', closeInspector);
   }
   function title(t) { var p = t.split(' — '); return [p[0], p[1] || p[0]]; }
@@ -527,6 +482,185 @@
   // ============================================================
   // WIRING
   // ============================================================
+  // A single timeline drives the cutaway, chemistry and mass balance.
+  const $=id=>document.getElementById(id);
+  let position=1, pinned=false, closeup=false, running=false, startTime=null;
+  let paintCup, currentImage='', lastFine=0, queued=false, tickId=0;
+  const clock=sec=>Math.floor(Math.round(sec)/60)+':'+String(Math.round(sec)%60).padStart(2,'0');
+  const brewerNames={espresso:'Espresso machine',pourover:'Pour-over dripper and server',aeropress:'AeroPress',frenchpress:'French press'};
+  function brewFrame(brew,g,progress){
+    const T=brewConfigs[brew].time3,t=progress*T,s=trace(brew,g,t),final=trace(brew,g,T);
+    const delta=.002*T;
+    const rate=(trace(brew,g,Math.min(T,t+delta)).out-trace(brew,g,Math.max(0,t-delta)).out)/(delta*2);
+    const flow=Math.min(1,rate/({espresso:2.3,pourover:1.6,aeropress:6.8,frenchpress:21}[brew]));
+    return {device:brew,progress,flow:t>0&&t<T?flow:0,water:s.inn/final.inn,pressure:s.aux,fill:s.out/final.out,out:s.out};
+  }
+  let yaw=0,drag=null,method='';
+  function requestCup(fast){
+    if(!paintCup)return;
+    const canvas=$('cxCup'),brew=state.activeBrew,g=grindNow(),frame=brewFrame(brew,g,position);
+    const small=canvas.clientWidth<425;
+    const width=fast?(small?480:584):Math.max(780,Math.min(1280,Math.ceil(canvas.clientWidth*2.25)));
+    const image=[brew,g,width,small,closeup,yaw,position.toFixed(5)].join('/');
+    if(currentImage===image)return;
+    currentImage=image;
+    const height=Math.round(width*(small?.745:.625));
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    const options=closeup?{vessel:true,cut:true,angle:0,turn:yaw,espresso:brew==='espresso',fill:frame.fill,zoom:1.07}:{...frame,turn:yaw};
+    paintCup(canvas,0,options);
+    const name=closeup?'Cup cutaway':brewerNames[brew];
+    const label=name+', '+frame.out.toFixed(1)+' grams collected';
+    if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label);
+  }
+  function setupViews(){
+    const angles=document.querySelectorAll('.cx-angles button'),canvas=$('cxCup');
+    angles.forEach((b,i)=>b.onclick=()=>{
+      closeup=!!i;angles.forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));
+      renderMoment(false);
+    });
+    const rotate=angle=>{
+      yaw=Math.max(-.42,Math.min(.60,angle));
+      if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;requestCup(true)})}
+      clearTimeout(lastFine);lastFine=setTimeout(()=>requestCup(false),140);
+    };
+    canvas.onpointerdown=e=>{
+      if(e.button||!e.isPrimary)return;
+      drag={x:e.clientX,start:yaw,pointer:e.pointerId};canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove=e=>{
+      if(drag&&drag.pointer===e.pointerId)rotate(drag.start+2.4*(e.clientX-drag.x)/canvas.clientWidth);
+    };
+    canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>{drag=null};
+    canvas.ondblclick=()=>rotate(0);
+    canvas.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
+      e.stopPropagation();e.preventDefault();rotate(e.key==='Home'?0:yaw+(e.key==='ArrowRight'?.12:-.12));
+    };
+  }
+  function renderMoment(fast){
+    const c=cfg(), brew=state.activeBrew,g=grindNow(),t=position*c.time3;
+    const s=trace(brew,g,t),ex=extraction(brew,g,position),espresso=brew==='espresso';
+    const phase=t<c.time1?0:t<c.time2?1:2;
+    $('cxPhase').textContent=BREW_NAMES[brew]+'  /  '+(position===1?'Brew complete':'Phase 0'+(phase+1)+' · '+c.phaseNames[phase]);
+    $('cxTime').value=t;
+    $('cxTime').style.setProperty('--pos',position*100+'%');
+    $('cxTime').setAttribute('aria-valuetext',t.toFixed(1)+' seconds, '+s.out.toFixed(1)+' grams collected');
+    $('cxClock').textContent=clock(t);
+    $('cxValue').innerHTML=s.out.toFixed(1)+(brew==='pourover'&&!closeup?' <em>g in the carafe</em>':' <em>g in the cup</em>');
+    $('cxYield').textContent=ex.total.toFixed(1)+'%';
+    $('cxWater').textContent=s.inn.toFixed(1)+' g';
+    $('cxAux').textContent=espresso?s.aux.toFixed(1)+' bar':Math.round(s.aux)+' °C';
+    const grams=ex.total*parseFloat(c.dose)/100;
+    const process={
+      espresso:t<6?'The pump wets the grounds. Watch the needle climb as pressure builds.':'The pump forces water through the puck. The gauge follows the pressure curve below.',
+      pourover:t<20?'The first pour wets the grounds in the paper filter before coffee reaches the carafe.':'Gravity draws the brew through the paper filter. The carafe collects each pour.',
+      aeropress:t<90?'The coffee steeps inside the chamber. A few drops can pass through the filter.':'The plunger pushes coffee through the filter into the cup below.',
+      frenchpress:t<192?'The coffee steeps in the glass carafe. The cup stays empty during immersion.':t<225?'The mesh plunger separates the grounds from the brew before pouring.':'The mesh holds back the grounds as coffee pours into the cup.'
+    }[brew];
+    $('cxStory').textContent=position===1
+      ? 'Of the '+parseFloat(c.dose)+' g of dry coffee, about '+grams.toFixed(1)+' g dissolved. That’s '+ex.total.toFixed(1)+'% of the original dose.'
+      : t===0?'Start with '+parseFloat(c.dose)+' g of dry coffee. Press play or drag the slider to follow the brew.'
+      : process;
+    LINK.ext(position); LINK.trace(position);
+    const held=pinned&&!running;
+    for (const svg of document.querySelectorAll('#labExtraction svg,#labTrace svg')) svg.classList.toggle('lab-pinned',held);
+    if(fast){
+      if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;requestCup(true)})}
+      clearTimeout(lastFine);lastFine=setTimeout(()=>requestCup(false),155);
+    }else requestCup(false);
+  }
+  function playback(on){
+    running=on; startTime=null;cancelAnimationFrame(tickId);
+    $('cxPlay').setAttribute('aria-label',on?'Pause brew':position>=1?'Replay brew':'Play brew');
+    $('cxPlay').querySelector('path').setAttribute('d',on?'M5 4h5v16H5ZM14 4h5v16h-5Z':'M6 3L21 12L6 21Z');
+    if(on) tickId=requestAnimationFrame(tick);
+  }
+  // Reserve the last quarter of the replay for pressing and decanting.
+  // The inverse map keeps manual seeking, pause and resume reversible.
+  function mapTime(x,reverse=false){
+    if(state.activeBrew!=='frenchpress')return x;
+    const a=reverse?[0,.8,.9375,.986,1]:[0,.49,.68,.9,1];
+    const b=reverse?[0,.49,.68,.9,1]:[0,.8,.9375,.986,1];
+    let i=1;while(i<4&&x>a[i])i++;
+    return b[i-1]+(x-a[i-1])*(b[i]-b[i-1])/(a[i]-a[i-1]);
+  }
+  function tick(ms){
+    if(!running)return;
+    if(startTime===null)startTime=ms-12000*mapTime(position,true);
+    position=mapTime(Math.min(1,(ms-startTime)/12000));
+    renderMoment(position<1);
+    if(position<1)tickId=requestAnimationFrame(tick);
+    else {pinned=false; playback(false)}
+  }
+  function seek(tn,hold){
+    position=Math.min(1,Math.max(0,tn));pinned=hold;
+    playback(false);renderMoment(true);
+  }
+  function bindChart(hit,svg,padL,pw,hover){
+    const fraction=e=>Math.min(1,Math.max(0,(e.clientX-svg.getBoundingClientRect().left-padL)/pw));
+    hit.style.cursor='crosshair';
+    hit.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch'||pinned||running)return;
+      const t=fraction(e);if(hover)hover(t,e.clientY-svg.getBoundingClientRect().top);
+      position=t;renderMoment(true);
+    });
+    hit.addEventListener('pointerleave',()=>{
+      if(hover)hover(null,0);
+      if(!pinned&&!running){position=1;renderMoment(false)}
+    });
+    hit.addEventListener('click',e=>{
+      const t=fraction(e),clear=pinned&&Math.abs(position-t)*pw<7;
+      if(hover)hover(clear?null:t,e.clientY-svg.getBoundingClientRect().top);
+      seek(clear?1:t,!clear);
+    });
+  }
+  function refreshStudy(){
+    if(method!==state.activeBrew){
+      method=state.activeBrew;startTime=null;yaw=0;closeup=false;drag=null;
+      document.querySelectorAll('.cx-angles button').forEach((btn,j)=>btn.setAttribute('aria-pressed',j===0));
+    }
+    $('cxMethod').value=state.activeBrew;
+    $('cxGrind').value=grindNow();
+    $('cxTime').max=cfg().time3;
+    $('cxEnd').textContent=clock(cfg().time3);
+    $('cxUnits').textContent=state.activeBrew==='espresso'?'Pressure':'Slurry';
+    Array.from($('cxSamples').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===grindNow()));
+    renderMoment(false);
+  }
+  function initStudy(){
+    paintCup=window.Coffee3D.renderer();
+    const chips=window.Coffee3D.renderer();
+    const changeGrind=i=>document.querySelector('#grindGroup [data-grind="'+i+'"]').click();
+    $('cxMethod').onchange=e=>document.querySelector('#brewToggle [data-brew="'+e.target.value+'"]').click();
+    $('cxGrind').onchange=e=>changeGrind(e.target.value);
+    $('cxPlay').onclick=()=>{
+      if(position>=1)position=0;
+      pinned=true;playback(!running);renderMoment(false);
+    };
+    $('cxTime').oninput=e=>seek(e.target.valueAsNumber/cfg().time3,true);
+    setupViews();
+    MODE_UM.forEach((size,i)=>{
+      let btn=document.createElement('button');
+      btn.type='button';btn.innerHTML='<canvas aria-hidden="true" width="412" height="202"></canvas>'+GRIND_NAMES[i]+'<small>'+size+' µm</small>';
+      $('cxSamples').appendChild(btn);btn.onclick=()=>changeGrind(i);
+      chips(btn.firstChild,0,{microns:size,zoom:1.13});
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)playback(false)});
+    if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+      if(!entries[0].isIntersecting&&running)playback(false);
+    }).observe($('cxTime'));
+    if(document.body.hasAttribute('data-review')&&!location.hash){
+      const target=$('inside');
+      let initial=null;
+      const show=()=>{
+        if(initial!=null&&Math.abs(scrollY-initial)>65)return;
+        initial=target.getBoundingClientRect().top+scrollY-92;
+        window.scrollTo({top:initial,behavior:'instant'});
+      };
+      requestAnimationFrame(show);
+      if(document.fonts)document.fonts.ready.then(()=>requestAnimationFrame(show));
+    }
+  }
   var FRESH = '';
   function drawAll(fresh) {
     FRESH = fresh ? ' fresh' : '';
@@ -534,9 +668,9 @@
     if (n) n.textContent = BREW_NAMES[state.activeBrew] + ', ' + GRIND_NAMES[grindNow()].toLowerCase() + ' grind';
     var cap = document.getElementById('labControlCaption');
     if (cap) cap.textContent = state.activeBrew === 'espresso'
-      ? 'Espresso target: 18–22% yield at 8–12% TDS. Dots show where each grind lands at a fixed 1:2 ratio; click one to switch.'
-      : 'Filter target (SCA): 18–22% yield at 1.15–1.35% TDS. Dots show where each grind lands at this method’s ratio; click one to switch.';
-    drawExtraction(); drawControl(); drawPSD(); drawTrace();
+      ? 'The box marks 18–22% yield and 8–12% strength (TDS). The ring marks your grind at the end of the brew. Select another dot to compare.'
+      : 'The box marks a filter reference of 18–22% yield and 1.15–1.35% strength (TDS). Select a dot to compare another grind.';
+    drawExtraction(); drawControl(); drawPSD(); drawTrace(); refreshStudy();
     if (openPhase) openInspector(openPhase);
   }
   var lastKey = '';
@@ -554,11 +688,11 @@
         var pt = document.getElementById('phaseTooltip'); if (pt) pt.classList.remove('visible');
       } else closeInspector();
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInspector(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeInspector();if(pinned)seek(1,false); } });
     var rt;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { drawAll(false); }, 120); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawAll(false); });
-    setupReveal();
+    initStudy(); setupReveal();
     watch();
   }
   function setupReveal() {
@@ -571,5 +705,5 @@
     lab.querySelectorAll('.lab-head, .lab-card').forEach(function (n) { io.observe(n); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.espressoLab = { extraction: extraction, openInspector: openInspector, closeInspector: closeInspector };
+  window.espressoLab = { brewFrame, mapTime, extraction: extraction, openInspector: openInspector, closeInspector: closeInspector };
 })();

@@ -1,0 +1,122 @@
+/* The original engraving and the model share one stage and one chapter clock. */
+#story.has-studies .story-track {height:1055vh;align-items:start;grid-template-columns:40% 60%;max-width:1490px}
+.has-studies .story-stagewrap,.has-studies .story-beats {position:sticky;top:0;height:100vh}
+.has-studies .story-beats {display:grid;align-items:center;padding:84px 0 52px clamp(32px,5vw,88px)}
+.has-studies .story-beat {grid-area:1/1;height:auto;opacity:0;visibility:hidden;transition:opacity .24s;pointer-events:none}
+.has-studies .story-beat.on {opacity:1;visibility:visible;pointer-events:auto}
+.has-studies .story-beat h3 {font-size:clamp(42px,4.6vw,76px);font-weight:350;line-height:1.02;letter-spacing:-.045em;color:var(--story-ink);text-wrap:balance;margin:22px 0}
+.has-studies .story-beat p {font-size:clamp(15px,1.23vw,19px);line-height:1.65;max-width:38ch}
+.has-studies .story-beat .k {color:var(--story-t2);font-size:11px}
+.has-studies .story-stage {height:100%;padding:78px 24px 28px;position:relative}
+.has-studies .story-readout {position:absolute;bottom:5.5%;text-align:center;font-size:13px;gap:clamp(18px,3.2vw,58px)}
+.has-studies .story-stage > .sc-art {position:absolute;inset:10% 3% 14%;width:94%;height:76%;z-index:2}
+.sc-art,.sc-canvas {display:block;border:none;background:none;cursor:zoom-in;color:inherit}
+.sc-art canvas,.sc-canvas {width:100%;height:100%}
+.has-studies.is-sculpted #storyScene,.has-studies.is-sculpted .story-gl-ink {opacity:0}
+.has-studies .sc-art[hidden],.sc-dialog [hidden] {display:none!important}
+#story.has-studies #puck3dContainer {height:clamp(135px,25vh,255px);width:min(100%,310px);margin:8px auto 0 0}
+#story.has-studies #puck3dContainer .rotate-hint {display:none}
+.sc-mode,.sc-move,.sc-tools,.sc-nav,.sc-caption {display:flex;align-items:center}
+#story .sc-btn {display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--font-body);font-weight:450;font-size:13px;cursor:pointer;background:none;border:0;color:var(--story-ink);min-height:38px;padding:0 6px;white-space:nowrap;border-radius:0}
+#story .sc-btn svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#story .sc-btn:hover {color:var(--primary)}
+#story .sc-btn:focus-visible,#story .sc-art:focus-visible,.sc-dialog :focus-visible {outline:1.6px solid var(--primary);outline-offset:3px}
+#story .sc-inspect {justify-self:start;align-self:flex-start;margin-top:24px;border-bottom:1px solid var(--story-line);padding:0}
+.sc-mode {position:fixed;top:15px;right:76px;gap:6px;z-index:52;visibility:hidden}
+body.in-story:not(.tour-active) .sc-mode {visibility:visible}
+#story .sc-mode button {font-size:12px;color:var(--story-muted);position:relative}
+#story .sc-mode button[aria-pressed=true] {color:var(--story-ink)}
+.sc-mode button[aria-pressed=true]:after {content:"";position:absolute;bottom:0;left:6px;right:6px;height:1px;background:currentColor}
+.sc-nav {position:absolute;bottom:5.5%;gap:13px;left:clamp(32px,5vw,88px);color:var(--story-t2)}
+.sc-count,.sc-note,.sc-range,.sc-tiny {font:11px var(--font-mono);text-transform:uppercase;letter-spacing:.11em;font-variant-numeric:tabular-nums}
+.sc-count {margin:0 6px}
+#story .sc-nav .sc-btn,#story .sc-tools button,#story .sc-close {width:38px;border:1px solid var(--story-line);border-radius:50%}
+#story .sc-btn:disabled {opacity:.29;cursor:default}
+#story .sc-nav .sc-btn:not(:disabled):hover,#story .sc-tools button:hover {border-color:currentColor}
+.sc-note {font-size:10px;margin-left:10px;color:var(--story-muted)}
+.sc-dialog {width:min(1250px,96vw);height:min(846px,94dvh);max-height:94dvh;max-width:96vw;overflow:auto;overscroll-behavior:contain;border:0;background:var(--story-paper);color:var(--story-ink);padding:0;margin:auto}
+.sc-dialog::backdrop {background:rgba(24,12,5,.52);backdrop-filter:blur(6px)}
+.sc-caption {position:sticky;top:0;z-index:3;background:var(--story-paper);justify-content:space-between;padding:14px 3%;border-bottom:1px solid var(--story-line)}
+.sc-caption .sc-tiny {letter-spacing:.13em}
+.sc-detail {display:grid;grid-template-columns:62fr 38fr;align-items:center;min-height:calc(100% - 68px);padding:18px 4% 20px 2%;gap:2%}
+.sc-canvas {height:clamp(275px,58dvh,590px);touch-action:none;cursor:grab}
+.sc-canvas:active {cursor:grabbing}
+.sc-tools {gap:10px;justify-content:center}
+.sc-tools span {font:11px var(--font-mono);color:var(--story-t2);margin-right:12px}
+.sc-info h2 {font:360 clamp(40px,4vw,64px)/1.04 var(--font-display);letter-spacing:-.045em;margin:16px 0 20px}
+.sc-info p,.sc-info details {color:var(--story-t2);font:350 15px/1.65 var(--font-body);max-width:44ch}
+.sc-info details {margin-top:24px;border-top:1px solid var(--story-line);padding:12px 0}
+.sc-info summary {cursor:pointer;font-weight:500;letter-spacing:.01em;color:var(--story-ink)}
+.sc-info details p {margin:12px 0}
+.sc-info details a {color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:13px}
+.sc-range {display:flex;align-items:center;justify-content:space-between;color:var(--story-t2);margin-top:26px}
+.sc-info input {width:100%;margin:8px 0 2px;accent-color:var(--story-ink);cursor:pointer}
+.sc-tiny {color:var(--story-muted)}
+.sc-info .sc-move {justify-content:space-between;margin-top:10px}
+#story .sc-move button {padding:0}
+.sc-lock {overflow:hidden}
+@media(max-width:1060px){
+ .has-studies .story-beat h3 {font-size:42px}
+ .sc-mode {right:60px}
+ .sc-note {display:none}
+ .sc-detail {grid-template-columns:55fr 45fr}
+}
+@media(max-height:720px) and (min-width:821px){
+ #story.has-studies #puck3dContainer {display:none}
+ .has-studies .story-beat h3{font-size:42px;margin:12px 0}
+ .has-studies .story-beat p{font-size:15px}
+ .has-studies .story-stage > .sc-art {inset:14% 3% 17%;height:69%}
+ .has-studies .story-readout,.sc-nav {bottom:3%}
+}
+@media(max-width:820px){
+ #story.has-studies .story-track {display:block}
+ .has-studies .story-stagewrap {top:68px;height:46svh;z-index:2;background:none}
+ .has-studies .story-track {display:flex!important;flex-direction:column}
+ .has-studies .story-stagewrap,.has-studies .story-beats {width:100%;flex:none}
+ .has-studies .story-beats {top:calc(68px + 46svh);height:calc(54svh - 68px);display:block;padding:8px 6vw 0;z-index:2}
+ .has-studies .story-beat {position:absolute;left:6vw;right:6vw;top:1vh;padding:0;max-height:calc(54svh - 127px);overflow:auto;display:block}
+ .has-studies .story-beat h3 {font-size:clamp(27px,4.1svh,42px);margin:8px 0 10px}
+ .has-studies .story-beat p {font-size:clamp(13px,1.8svh,16px);max-width:57ch;line-height:1.48}
+ .has-studies .story-beat .k {font-size:10px}
+ #story .sc-inspect {margin-top:6px;font-size:12px;min-height:34px}
+ .has-studies .story-stage {padding:0 9px 36px}
+ .has-studies .story-stage > .sc-art {inset:1% 1% 13%;height:86%;width:98%}
+ .has-studies .story-readout {bottom:0;gap:17px;min-height:36px;margin:0;font-size:11px}
+ .has-studies .story-readout div span {font-size:8px}
+ #story.has-studies #puck3dContainer {display:none}
+ .sc-nav {bottom:10px;left:6vw;right:6vw;gap:8px}
+ #story .sc-mode {visibility:hidden;position:absolute;top:auto;right:0;bottom:0}
+ body.in-story:not(.tour-active) #story .sc-mode {visibility:visible}
+ #story .sc-mode .sc-btn {font-size:11px}
+ #story .sc-mode svg {display:none}
+ .sc-count {font-size:10px}
+ .sc-detail {display:block;padding:0 6% 22px}
+ .sc-canvas {height:39svh;min-height:210px}
+ .sc-caption {padding:8px 5%}
+ .sc-info {padding-top:22px}
+ .sc-info h2 {font-size:36px;margin:7px 0 10px}
+ .sc-info p {font-size:14px}
+ .sc-range {margin-top:16px}
+ .sc-tools span {font-size:10px}
+ .sc-dialog {width:100vw;height:100dvh;max-height:100dvh;max-width:100vw}
+}
+@media(prefers-reduced-motion:reduce){.has-studies .story-beat{transition:none}}
+
+.sc-art canvas {cursor:zoom-in}
+.sc-art {padding:0}
+.sc-detail > div {min-width:0}
+.sc-range {gap:6px}
+.sc-range output {font:inherit}
+.sc-dialog:not([open]) {display:none}
+.sc-dialog .sc-caption span {font:11px var(--font-mono)}
+@media (max-width:380px){.sc-nav{gap:3px}.sc-count{margin:0 3px}#story .sc-mode .sc-btn{padding:0 4px}}
+@media (min-width:821px) and (max-width:940px){#story .sc-mode .sc-btn svg{display:none}}
+@media (min-width:821px) and (max-height:600px){.has-studies .story-beats {padding-top:54px;padding-bottom:42px}.has-studies .story-beat h3{font-size:34px}.has-studies .story-beat p{font-size:14px}#story .sc-inspect{margin-top:6px}}
+
+.sc-iris {position:fixed;inset:0;display:none;background:#2e1709;z-index:40;pointer-events:none}
+#story.is-sculpted #puck3dContainer,#story.is-sculpted .story-gl-end {display:none!important}
+#story .sc-nav .sc-play {width:auto;border:0;gap:4px;padding-left:8px}
+.sc-art {mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+#story .sc-note {display:none}
+@media(max-width:820px){#story .sc-nav .sc-play {width:35px;padding:0}#story .sc-play span {display:none}#story .sc-mode{gap:2px}}
+@media(max-width:380px){#story .sc-nav{left:3vw;right:3vw}#story .sc-nav>.sc-btn{width:31px;min-height:32px}#story .sc-count{font-size:9px}}

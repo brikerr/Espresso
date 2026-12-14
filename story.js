@@ -232,7 +232,7 @@ function render(T){
  // readouts
  var h;
  if(t<.16)h=R([['Ripeness',Math.round(ripe*100)+'%'],['Altitude','1,900 m'],['Origin','Yirgacheffe']]);
- else if(t<.3)h=R([['Seeds','2'],['Moisture','11%'],['Process','Washed']]);
+ else if(t<.3)h=R([['Seeds','2'],['Covering','Parchment'],['Process','Washed']]);
  else if(t<.45)h=R([['Bean temp',Math.round(lerp(20,218,ease(roast)))+' °C'],['Mass lost',Math.round(lerp(0,16,roast))+'%'],['Volume','+'+Math.round(lerp(0,60,roast))+'%']]);
  else if(t<.62)h=R([['Dose','18.0 g'],['Median size','~250 µm'],['Fines','~12%']]);
  else h=R([['Pressure',(sec<4?lerp(2,9,sec/4):9).toFixed(1)+' bar'],['In cup',Math.round(lerp(0,36,ease(ramp(t,.69,.92))))+' g'],['TDS',(ramp(t,.69,.92)>0?lerp(16,10,ramp(t,.69,.92)).toFixed(1):'–')+'%'],['Yield',Math.round(lerp(0,20,ramp(t,.69,.92)))+'%']]);
@@ -242,7 +242,7 @@ var story=root.querySelector('.story-track'),beatsEls=[].slice.call(root.querySe
 function progress(){var r=story.getBoundingClientRect(),H=r.height-innerHeight;return clamp(-r.top/H,0,1);}
 var visible=false,raf=0;
 function frame(){raf=0;var t=window.__storyT!=null?window.__storyT:progress();render(t);
- var mid=innerHeight*.6;beatsEls.forEach(function(b){var rr=b.getBoundingClientRect();b.classList.toggle('on',rr.top<mid&&rr.bottom>mid*.5);});
+ if(root.drawStudy)root.drawStudy(t);else {var mid=innerHeight*.6;beatsEls.forEach(function(b){var rr=b.getBoundingClientRect();b.classList.toggle('on',rr.top<mid&&rr.bottom>mid*.5);});}
  if(visible)raf=requestAnimationFrame(frame);}
 new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(frame);},{rootMargin:'200px 0px'}).observe(story);
 // ---------- the ending: the cup fills the screen (?ending=fill, default) or spills over it (?ending=spill) ----------

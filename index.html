@@ -1000,6 +1000,8 @@
   .site-footer .sf-title { font-family: var(--font-display); font-style: italic; font-size: 14px; letter-spacing: 0; color: var(--text-secondary); }
   @media (max-width: 760px) { .site-footer { padding: 24px 14px 32px; } }
 </style>
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="infographics.css">
 </head>
 <body>
 <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">
@@ -1036,14 +1038,14 @@
   <div class="story-track">
     <div class="story-beats">
       <div class="story-beat" style="--h:130vh"><div class="k">Month 1 → 8 · The farm</div><h3>It starts as fruit.</h3><p>A coffee cherry takes about eight months to ripen, and not all at once. Green, yellow and red fruit hang on the same branch, so pickers come back to the same tree several times.</p></div>
-      <div class="story-beat" style="--h:115vh"><div class="k">Week 1 → 3 · Processing</div><h3>Inside are two seeds.</h3><p>Strip away skin and pulp and you find two seeds facing each other, flat side in, wrapped in parchment. This seed is the coffee bean.</p></div>
-      <div class="story-beat" style="--h:125vh"><div class="k">Minute 0 → 12 · The roast</div><h3>Heat turns grass into coffee.</h3><p>In the drum the bean dries, yellows, then browns as sugars caramelise. Around 196 °C it cracks. It leaves bigger, lighter and full of CO₂.</p></div>
+      <div class="story-beat" style="--h:115vh"><div class="k">Week 1 → 3 · Processing</div><h3>Inside are two seeds.</h3><p>The two seeds nestle together, flat sides facing inward. Each is wrapped in a thin layer of parchment. These seeds are the coffee beans.</p></div>
+      <div class="story-beat" style="--h:125vh"><div class="k">Minute 0 → 12 · The roast</div><h3>The first crack.</h3><p>In the drum the bean dries, yellows, then browns as sugars caramelise. Around 196 °C it cracks. It leaves bigger, lighter and full of CO₂.</p></div>
       <div class="story-beat" style="--h:85vh"><div class="k">3 seconds · The grind</div><h3>One bean, a thousand pieces.</h3><p>The burrs make two populations: fine dust that slows the water, and larger boulders that set the flow. They fall straight into the basket.</p></div>
-      <div class="story-beat" style="--h:120vh"><div class="k">Half a second · The tamp</div><h3>Eighteen grams, pressed flat.</h3><p>A level tamp leaves no easy path. Any weak spot becomes a channel, and water will find it. Drag the puck to turn it: the streaks are channels, and a finer grind makes more of them.</p>
+      <div class="story-beat" style="--h:120vh"><div class="k">Half a second · The tamp</div><h3>Eighteen grams, pressed flat.</h3><p>The tamper presses the grounds into a compact bed. A patch of loosely packed coffee can give water an easier path through the puck.</p>
         <div id="puck3dContainer" aria-label="3D cross-section of the puck. Drag to rotate; the grind buttons above change how it channels.">
       <div class="rotate-hint"><span class="material-symbols-outlined">3d_rotation</span>Drag to rotate</div>
     </div></div>
-      <div class="story-beat" style="--h:85vh"><div class="k">Second 0 → 10 · Pre-infusion</div><h3>Nine bar of pressure.</h3><p>Hot water floods the puck. Acids and caffeine dissolve first, so the first drops are dark, thick and sharp.</p></div>
+      <div class="story-beat" style="--h:85vh"><div class="k">Second 0 → 10 · Pre-infusion</div><h3>Water meets the puck.</h3><p>The shower screen spreads water over the grounds. As pressure builds, water works through the spaces between particles and carries dissolved coffee into the cup.</p></div>
       <div class="story-beat" style="--h:150vh"><div class="k">Second 10 → 28 · Extraction</div><h3>The stream blonds as it runs.</h3><p>Sugars and body follow, then bitter compounds. As the puck gives up its solids, the stream pales from mahogany to honey.</p></div>
       <div class="story-beat" style="--h:85vh"><div class="k">Second 30 · The cup</div><h3>Thirty-six grams. Ten percent coffee.</h3><p>Trapped CO₂ and emulsified oils rise as crema. About a fifth of the ground coffee is now in the cup.</p></div>
       <div class="story-beat story-beat-pour" aria-hidden="true"></div>
@@ -1072,7 +1074,7 @@
   <header class="instrument-head">
     <div class="eyebrow">The lab &middot; dial in a shot</div>
     <h2>Extraction anatomy</h2>
-    <p class="lab-lede">Thirty seconds, unrolled into a circle. Time runs outward from the centre; pick a grind and a method and watch where the acids, sugars and bitters land.</p>
+    <p class="lab-lede">Time runs from the centre to the edge. Pick a method and grind, then select a ring to see what dissolves during that part of the brew.</p>
   </header>
 
 
@@ -1144,16 +1146,45 @@
   </div>
 </div>
 
-  <header class="lab-head">
-    <div class="eyebrow">The lab &middot; <span id="labBrewName">Espresso</span></div>
+  <header class="lab-head" id="inside">
+    <div class="eyebrow">The lab &nbsp; / &nbsp; <span id="labBrewName">Espresso</span></div>
     <h2>What ends up in the cup</h2>
-    <p class="lab-lede">Extraction is a race between compounds that dissolve at different speeds. These charts follow the method and grind you pick above: what dissolves when, where the result lands on a barista&rsquo;s control chart, why grind size matters, and what the water does along the way.</p>
+    <p class="lab-lede">Choose a brewing method and press play. Follow the water through the brewer, then switch to the cup cutaway to see how much coffee has collected.</p>
   </header>
-
-  <figure class="lab-card lab-wide">
+  <section class="cx" aria-label="Interactive brew timeline">
+    <div class="cx-tools">
+      <label>Method <select id="cxMethod" aria-label="Brewing method">
+        <option value="espresso">Espresso</option><option value="pourover">Pour-over</option><option value="aeropress">AeroPress</option><option value="frenchpress">French press</option>
+      </select></label>
+      <label>Grind <select id="cxGrind" aria-label="Grind setting">
+        <option value="0">Fine</option><option value="1">Medium-fine</option><option value="2">Medium</option><option value="3">Coarse</option>
+      </select></label>
+      <span class="cx-note">Illustrative model</span>
+    </div>
+    <div class="cx-body">
+      <div class="cx-image">
+        <canvas width="900" height="564" id="cxCup" role="img" tabindex="0" aria-describedby="cxHelp" aria-label="Espresso machine"></canvas>
+        <div class="cx-angles" role="group" aria-label="Model view"><button aria-pressed="true" type="button">Brewer</button><button aria-pressed="false" type="button">Cup cutaway</button></div>
+        <p id="cxHelp">Drag to turn <span>·</span> Double-click to reset<span class="cx-hidden">. Use the left and right arrow keys to turn and Home to reset.</span></p>
+      </div>
+      <div class="cx-info">
+        <div class="cx-note" id="cxPhase"></div>
+        <h3 id="cxValue"></h3>
+        <p id="cxStory"></p>
+        <dl><div><dt>Water in</dt><dd id="cxWater"></dd></div><div><dt>Yield</dt><dd id="cxYield"></dd></div><div><dt id="cxUnits">Pressure</dt><dd id="cxAux"></dd></div></dl>
+      </div>
+    </div>
+    <div class="cx-rail">
+      <button id="cxPlay" type="button" aria-label="Replay brew"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M6 3L21 12L6 21Z"/></svg></button>
+      <output for="cxTime" id="cxClock"></output>
+      <input type="range" id="cxTime" min="0" max="30" value="30" step="0.1" aria-label="Brew time">
+      <span id="cxEnd"></span>
+    </div>
+  </section>
+  <figure id="composition" class="lab-card lab-wide">
     <figcaption>
-      <h3>Extraction over the brew</h3>
-      <p>Yield is the share of the dry coffee that ends up dissolved in the cup. Each band is a family of compounds; acids and caffeine come out early, bitter polyphenols keep coming the longer you go.</p>
+      <h3><small>01 / Composition</small>What dissolves first?</h3>
+      <p>The top edge tracks total yield as a share of the dry dose. Each band adds one family of compounds. Choose a compound below to isolate its band. Select a time on the plot to hold it, then select the same spot to release it.</p>
     </figcaption>
     <div class="lab-readout" id="labExtReadout"></div>
     <div id="labExtraction" class="lab-chart"></div>
@@ -1162,7 +1193,7 @@
   <div class="lab-row">
     <figure class="lab-card">
       <figcaption>
-        <h3>Brewing control chart</h3>
+        <h3><small>02 / Strength</small>Where the brew lands</h3>
         <p id="labControlCaption"></p>
       </figcaption>
       <div id="labControl" class="lab-chart"></div>
@@ -1170,25 +1201,29 @@
     </figure>
     <figure class="lab-card">
       <figcaption>
-        <h3>Grind size distribution</h3>
-        <p>Every grinder makes a spread of sizes, plus a small hump of fines. Finer settings shift the peak left and multiply the surface area water can reach.</p>
+        <h3><small>03 / Particle size</small>Inside the grind</h3>
+        <p>The taller peak shows the most common size in each sample. The smaller peak on the left represents fine particles. Choose a curve to change the grind.</p>
       </figcaption>
       <div id="labPSD" class="lab-chart"></div>
       <div class="lab-readout small" id="labPSDTip"></div>
     </figure>
   </div>
 
+  <div class="cx-samples">
+    <div><h4>Grind comparison</h4><p>Illustrated at the same magnification. Select a sample to compare its peak size.</p></div>
+    <div id="cxSamples" role="group" aria-label="Compare coffee grinds"></div>
+  </div>
   <figure class="lab-card lab-wide">
     <figcaption>
-      <h3>The brew, gram by gram</h3>
-      <p>Water going in against coffee coming out. The gap between the lines is water held in the grounds. Below: what the water is doing to the bed.</p>
+      <h3><small>04 / Flow</small>The brew, gram by gram</h3>
+      <p>The shaded gap shows the difference between water added and drink collected. Follow the lower line to see how brewing conditions change.</p>
     </figcaption>
     <div class="lab-readout" id="labTraceTip"></div>
     <div id="labTrace" class="lab-chart"></div>
   </figure>
 
-  <footer class="lab-notes">
-    <p><b>About these numbers.</b> Curves are modelled, not measured: each compound family follows first-order extraction kinetics, scaled so every method reaches its stated yield at its default grind. The ordering (acids and caffeine early, sugars and body in the middle, bitter polyphenols late) follows published extraction studies; exact proportions vary with roast and bean. Strength assumes the brew ratios shown above. Grind distributions are illustrative bimodal curves, and the brew traces are typical profiles rather than a specific machine or recipe.</p>
+  <footer class="lab-notes"><a class="cx-back" href="#inside">Back to the cup ↑</a>
+    <p><b>About these numbers.</b> These examples use a simplified model. Each compound group dissolves at its own rate, calibrated to the method’s reference yield. Strength uses the reference ratio of yield to dissolved solids. The flow curves and grind samples illustrate patterns. The cup shows the fraction of the final drink collected, with its scale adjusted for each method.</p>
   </footer>
 </section>
 
@@ -1515,7 +1550,7 @@ function pushStateToURL() {
   if (currentTheme !== urlDefaults.theme) params.set('theme', currentTheme);
   var qs = params.toString();
   var newURL = window.location.pathname + (qs ? '?' + qs : '');
-  history.replaceState(null, '', newURL);
+  if (/^https?:$/.test(location.protocol)) history.replaceState(null, '', newURL);
 }
 
 loadStateFromURL();
@@ -3761,8 +3796,10 @@ tourChapters.forEach(function(ch) {
 });
 </script>
 
+<script src="coffee-3d.js"></script>
 <script src="lab.js"></script>
 <script src="story.js"></script>
+<script src="study.js"></script>
 <script src="voices.js"></script>
 <script src="story-gl.js"></script>
 <script>
@@ -3956,14 +3993,6 @@ tourChapters.forEach(function(ch) {
     new MutationObserver(function () { if (!box.classList.contains('open')) box.__wasOpen = false; }).observe(box, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // 3. Lab readouts: count up the first time each card scrolls into view.
-  [].forEach.call(document.querySelectorAll('.lab-card'), function (card) {
-    var done = false;
-    new MutationObserver(function () {
-      if (done || !card.classList.contains('in')) return; done = true;
-      [].forEach.call(card.querySelectorAll('.lab-readout'), function (r, i) { roll(r, { dur: 800, delay: 200 + i * 80 }); });
-    }).observe(card, { attributes: true, attributeFilter: ['class'] });
-  });
 })();
 </script>
 </body>
