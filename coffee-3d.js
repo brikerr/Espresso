@@ -331,21 +331,44 @@ function groundRain(B,draw,s,height,rise=0){
 function basket(A,draw,t,section){
  let sweep=1-.42*Number(section);
  turned(draw,A,(section===true||section===false?'basket'+section:'dynamic-wall'),[[.001,-.193,.56],[.79,-.193],[.819,-.171],[.86,.241],[.908,.243],[.919,.257],[.919,.28],[.904,.295],[.855,.295],[.83,.276],[.778,-.135,.62],[.002,-.135,.6]],steel,'metal',sweep,(1-sweep)/2);
+ if(section)disk(draw,A,'basket-floor',.791,-.135,.058,steel);
  if(section)for(let i of [-1,1]){
   let a=i*.21*TAU*Number(section);
   draw(grid('wall',1,2,(u,v)=>[.78+v*.05+.03*u,-.17+v*.45,0]),F(A,0,0,0,1,0,a-PI/2),[197,198,196],'metal');
  }
 }
+const frontHeight=s=>1.16-1.32*ramp(s,.075,.963);
+function puckLabels(A,mark,s,gap,h){
+ mark(A,.495,gap-.067,.63,'screen',-.59);
+ if(s>.24&&s<.80)mark(A,.09,-.135+h*frontHeight(s),.789,'wetting front',.67);
+ else mark(A,.401,0,.68,'puck',.57);
+}
 function bed(A,draw,h,wet=0){
  const base=F(A,0,-.135,0,1,0,0,0,h,1);
- turned(draw,base,'puck',[[.01,0],[.775,0,.71],[.802,.98,.86],[.798,1],[.001,1]],tint([[100,53,24],[52,24,11]],wet),'grounds');
+ // Keep the grain field fixed in the coffee as the wetting front moves down.
+ // Its slightly uneven edge illustrates differences in local infiltration rate.
+ const top=ease(wet,.10,.31);
+ const face=tint([[104,54,25],[49,21,8]],top);
+ if(wet===0||wet>=.975){
+  turned(draw,base,'puck',[[.01,0],[.775,0,.71],[.802,.98,.86],[.798,1],[.001,1]],tint([[100,53,24],[42,19,8]],top),'grounds');
+ }else{
+  const front=frontHeight(wet);
+  draw(grid('dynamic-wetting',124,26,(u,v)=>{
+   const a=u*TAU,r=.775+.027*v;
+   const n=.046*sin(7*a+.7*v)+.026*cos(15*a+1.2*v)+.015*sin(29*a+4*v);
+   const delta=v-front+n;
+   const f=(.71+.15*v)*(1-.61*ease(delta,-.08,.045)+.13*exp(-delta*delta*220));
+   return [r*sin(a),v,r*cos(a),f,2*u,.87*v];
+  }),base,[100,53,24],'grounds');
+  disk(draw,base,'puck-base',.775,.002,.002,[64,30,13],'grounds');
+ }
  draw(grid('flat-puck',90,21,(u,v)=>{
   const x=v*cos(TAU*u),z=v*sin(TAU*u),n=grain[((x*162+187)|0)+512*((z*162+187)|0)];
   return [.797*x,1.01+.014*n,.797*z,.96+.11*n,x*.77,z*.77]
- }),base,tint([[104,54,25],[51,23,10]],wet),'grounds');
+ }),base,face,'grounds');
  for(let i=0;i<245;i++){
   let [a,b,c,d,e]=motes[i],r=.775*sqrt(a),w=.006+.022*d;
-  draw(oval(5,3),F(A,r*cos(b*TAU),h-.135,r*sin(b*TAU),w,d,0,c,w*(1.3-wet*.5),w),[76+e*42-27*wet,35+e*34-18*wet,14+e*20-10*wet],'grounds');
+  draw(oval(5,3),F(A,r*cos(b*TAU),h-.135,r*sin(b*TAU),w,d,0,c,w*(1.3-top*.5),w),[76+e*42-34*top,35+e*34-23*top,14+e*20-12*top],'grounds');
  }
 }
 function handle(A,draw){
@@ -416,51 +439,116 @@ function cup(A,draw,s,q,study=null){
  }
 }
 const waterline=s=>.206+.567*pow(s,.721);
-const cupFill=q=>.041*ease(q,6.057,6.18)+.959*ease(q,6.134,6.881);
-// Time is a pure function of chapter position, including the detached drops.
-// Two thin tributaries join the central ribbon as the flow establishes.
-function espressoFlow(A,draw,q,length){
- if(q<5.93||q>6.935||length<=0)return;
- const stream=tint([[57,20,5],[95,37,8],[151,66,13],[192,98,28]],ease(q,6.04,6.82));
- const bead=oval(16,11);
- for(const [x,t,w] of [[.001,5.947,.049],[-.19,5.965,.036],[.14,5.99,.033],[-.077,6.021,.029],[.034,6.806,.034],[-.012,6.849,.024]]){
-  const grow=ease(q,t,t+.051),age=ramp(q,t+.051,t+.119);
-  if(grow<=0||age>=1)continue;
-  const b=w*grow*(1-ease(age,.95,1)),stretch=1.12+.77*sin(PI*age);
-  draw(bead,F(A,x*(1-.22*age),-.019*grow-length*age*age,0,b,0,0,0,b*stretch,b),stream,'coffee');
+const cupFill=q=>.018*ease(q,6.060,6.105)+.975*ease(q,6.113,6.864)+.007*ease(q,6.889,6.95);
+// Bottomless basket study. The film and falling jet share one surface.
+// Local time follows the scroll chapter, including while scrubbing backwards.
+function espressoFlow(A,draw,q,length,small=false){
+ if(length<=0||q<5.927||q>=6.955)return;
+ const detail=small?24:48;
+ const bead=small?oval(8,5):oval(12,8);
+ const c=tint([[71,25,7],[132,51,12],[179,83,22],[213,134,57]],ramp(q,6.016,6.815));
+ const collect=ease(q,5.972,6.116),cut=ease(q,6.722,6.812);
+ // Small wet patches become a film under the holes, with an irregular rim.
+ for(let i=0;i<(small?32:126);i++){
+  const [a,b,d,e,f]=motes[i],t=5.927+.064*d+.02*a;
+  const k=ease(q,t,t+.047)*(1-collect)*(1-.46*cut);
+  if(k<.003||collect===1)continue;
+  const phi=b*TAU,r=.64*sqrt(a)*(1-.31*collect),w=(.013+.029*f)*sqrt(k);
+  draw(bead,F(A,r*cos(phi),.003,r*sin(phi),w,0,0,0,w*(.57+.47*e),w),c,'coffee');
  }
- const on=ease(q,6.032,6.164),off=ease(q,6.70,6.823);
- const head=ramp(q,6.035,6.154)**1.86,tail=ramp(q,6.809,6.881)**2;
+ for(const [x,z,start,w] of [[-.137,.15,5.952,.042],[.24,-.106,5.979,.037],[-.37,-.13,5.986,.031],[.045,.007,6.781,.032],[-.001,0,6.842,.021]]){
+  const grow=ease(q,start,start+.049),age=ramp(q,start+.049,start+.108);
+  if(!grow||age>=1)continue;
+  const b=w*grow,l=b*(1.02+.64*grow-.58*ease(age,0,.31));
+  draw(bead,F(A,x,-.87*l-length*age*age,z,b,0,0,0,l,b),c,'coffee');
+ }
+ const head=ramp(q,6.051,6.113)**1.76,tail=ramp(q,6.808,6.864)**2;
+ const wet=ease(q,5.97,6.063)*(1-.82*ease(q,6.76,6.87));
+ if(!wet)return;
+ const root=.018*(1-collect)+.005*sin(q*21);
+ const span=.555*wet;
+ const width=(small?1.52:1)*(.019+.013*ease(q,6.051,6.221))*(1-.63*cut);
+ // Travel time increases more slowly farther down the accelerated jet.
+ const center=(z)=>root+.008*sin(24*q-3.6*sqrt(z+.04))+.0038*sin(46*q-7*sqrt(z+.04));
+ const pigment=(a,z)=>1.04+.215*sin(5*a+1.7*sin(3*a-q*11)+4*sqrt(z)-17*q)+.105*cos(9*a+8*sqrt(z)-24*q);
+ const lip=width*1.52*ease(q,6.02,6.051)*(1-ease(q,6.777,6.808));
+ const join=.072*wet;
+ const depth=length+.056-join;
+ // One mesh keeps the specular reflection continuous around the neck.
+ const stem=tail===0&&head>tail?(small?32:68):0;
+ draw(grid('dynamic-collection',detail,26+stem,(u,v)=>{
+  const j=Math.round(v*(26+stem)),a=u*TAU;
+  if(j<=26){
+   const p=1-j/26,edge=1+.055*sin(6*a+q*8)+.056*cos(9*a-q*13)+.028*sin(17*a+q*7);
+   const r=lip+(span*edge-lip)*p*p+.038*wet*p*(1-p)**4;
+   const drop=(.025*(1-p**8)+.047*(1-p)**4)*wet;
+   return [center(0)+r*cos(a),.002*p-drop,r*sin(a),pigment(a,0)*(1-.19*p+.08*p*cos(13*a+5*p+q*14))];
+  }
+  const f=(j-26)/stem;
+  return jet(a,head*f**1.68,f);
+ }),A,c,'coffee');
+ if(tail>0&&head>tail){
+  draw(grid('dynamic-tail',36,52,(u,v)=>jet(u*TAU,mix(tail,head,v),v)),A,c,'coffee');
+ }
+ function jet(a,z,v){
+  const far=ease(z,0,.055),phase=sqrt(z+.015);
+  let r=width*1.52*pow(1+47*z,-.25)*(1+far*(.065*sin(48*q-12*phase)+.035*sin(2*a+12*z-q*23)));
+  if(tail===0)r*=1-ease(q,6.777,6.81)*(1-v)**12;
+  else r*=ease(v,0,.075);
+  return [center(z)+r*cos(a),-join-depth*z,r*sin(a),pigment(a,z)];
+ }
  if(head<=tail)return;
- const w=(.015+.027*on)*(1-.69*off);
- draw(grid('dynamic-pour',24,63,(u,v)=>{
-  const z=mix(tail,head,v),a=u*TAU+.52*z+.186*sin(z*7-q*18);
-  const width=w*(1.38-.65*sqrt(z)+.13*sin(12*z-q*37)+.06*cos(24*z-q*48)+1.41*(1-z)**14+.49*z**17);
-  let radius=width*(1+.094*sin(3*a+z*4)+.086*cos(2*a+z*7-q*13))*(1-off*(1-v)**17);
-  return [radius*cos(a)+.012*z*sin(q*31-4*z)+.005*sin(q*16)*sin(z*8),-z*(length+.022),radius*sin(a),.92+.146*sin(3*a+6*z-q*7)];
- }),A,stream,'coffee');
- if(head<1)draw(bead,F(A,0,-length*head,0,w*1.19,0,0,0,w*1.69,w),stream,'coffee');
- for(let sign of [-1,1]){
-  const size=ease(q,6.038+sign*.018,6.18)*(1-ease(q,6.605,6.795+sign*.018));
-  if(size<.002)continue;
-  draw(grid('dynamic-filament',14,24,(u,v)=>{
-   const r=size*(.009+.025*(1-v)**7+.003*cos(8*v-32*q));
-   return [sign*(.203+.029*sin(q*14+sign))*(1-smooth(v))**1.8+r*cos(TAU*u),-v*min(.39,length*.53)*size,r*sin(TAU*u)+.009*sin(v*PI)]
-  }),A,stream,'coffee');
- }
+ if(head<1)draw(bead,F(A,center(head),-join-depth*head,0,width*1.27,0,0,0,width*1.8,width*1.27),c,'coffee');
 }
-function wetBed(B,draw,s,gap,bedY){
- const y=gap-.084;
- for(let i=0;i<45;i++){
-  const [a,b,c,d]=motes[i],r=.715*sqrt(a),x=r*cos(b*TAU),z=r*sin(b*TAU);
-  const age=(s-c*.23)*3.6,reach=ease(age,0,.71),len=(y-bedY)*reach;
-  if(len<=.001)continue;
-  let w=.004+.004*d;
-  draw(oval(8,7),F(B,x,y-len*.5,z,w,0,0,0,len*.52,w),[157,158,151],'glaze');
-  let k=age-floor(age),drop=.008+.011*d;
-  draw(oval(9,7),F(B,x,y-len*(reach<1?1:k*k),z,drop,0,0,0,drop*1.72,drop),[169,162,150],'glaze');
-  const spot=.081*ease(age,.65,1.67)*(1-ease(s,.62,.91));
-  if(spot>.001)draw(oval(11,5),F(B,x,bedY+.002,z,spot,0,b,0,.004,spot*1.19),[50,21,8],'grounds');
+
+// The staggered pattern follows the basket even when the camera turns.
+// A single cached mesh keeps the face inexpensive during scroll playback.
+function filterFace(A,draw){
+ draw(grid('filter-face',80,3,(u,v)=>[.684*v*sin(TAU*u),-.001,.684*v*cos(TAU*u),.88+.12*v]),A,[177,167,154],'metal');
+ draw(grid('filter-holes',6,holes.length*3-1,(u,v)=>{
+  const i=Math.round(v*(holes.length*3-1)),[x,z]=holes[Math.floor(i/3)];
+  const r=i%3===1?.009:0;
+  return [x+r*cos(TAU*u),r?-.002:-.003,z+r*sin(TAU*u)];
+ }),A,[45,32,24],'matte');
+}
+const holes=[];
+for(let j=-13;j<=13;j++)for(let i=-13;i<=13;i++){
+ const x=(i+.5*(j%2))*.049,z=j*.046;
+ if(x*x+z*z<=.64**2)holes.push([x,z]);
+}
+// The head is seated on the basket before pre-infusion starts. The small
+// space above the coffee is enlarged slightly so water remains visible.
+function groupHead(B,draw,s,gap,bedY){
+ const head=F(B,0,gap,0);
+ disk(draw,head,'screen',.816,0,.085,[151,153,154]);
+ disk(draw,head,'seal',.916,.022,.034,[49,45,40],'graphite');
+ disk(draw,head,'collar',.97,.19,.186,steel);
+ disk(draw,head,'group',.71,.346,.16,[72,67,60]);
+ const ceiling=gap-.084,space=ceiling-bedY;
+ if(s<=0||space<=0)return;
+ // Short drips coalesce as the headspace fills. Avoid persistent free jets.
+ const flood=ease(s,.105,.365);
+ if(flood<1)for(let i=0;i<62;i++){
+  const [a,b,c,d]=motes[i],r=.762*sqrt(a),x=r*cos(b*TAU),z=r*sin(b*TAU);
+  const reach=ease(s,.072*c,.116+.072*c);
+  if(!reach)continue;
+  const len=space*reach,w=(.006+.007*d)*sqrt(reach)*(1-flood);
+  draw(oval(8,7),F(B,x,ceiling-len*.5,z,w,0,0,0,len*.55,w),[173,165,152],'glaze');
+  draw(oval(9,6),F(B,x,ceiling-len,z,w*1.56,0,0,0,w*1.94,w*1.56),[179,171,159],'glaze');
+  const spot=.118*ease(reach,.88,1)*(1-flood);
+  if(spot>.001)draw(oval(11,5),F(B,x,bedY+.005,z,spot,0,b,0,.009,spot*1.1),[44,19,8],'coffee');
+ }
+ if(flood>.002){
+  const height=space*flood;
+  draw(grid('dynamic-water',88,10,(u,v)=>{
+   const a=TAU*u,r=.798+.02*v*flood;
+   const y=bedY+v*height+.003*v*(1-flood)*sin(17*a+s*23);
+   return [r*sin(a),y,r*cos(a),1+.33*v**7+.18*sin(7*a+4*v)];
+  }),B,[181,148,104],'glass');
+  if(flood<1)draw(grid('dynamic-level',72,9,(u,v)=>{
+   const a=TAU*u,r=(.798+.02*flood)*v;
+   return [r*sin(a),bedY+height+.003*(1-flood)*v*sin(17*a+s*23),r*cos(a)];
+  }),B,[204,177,133],'glass');
  }
 }
 function brew(id,s,A,draw,mark,o){
@@ -480,27 +568,26 @@ function brew(id,s,A,draw,mark,o){
   handle(F(B,0,h-.125+.456*(1-p)+.32*lift+.24*spread,0,1),draw);
   mark(B,.203,.958+h-.125+.456*(1-p)+.32*lift+.24*spread,.21,'walnut',-.66);mark(B,.736,.078,.39,'basket',.53);
  }else if(id===5){
-  let B=F(A,0,-.27,0,1.12,.29,-.14);
+  let B=F(A,0,-.215,0,1.24,.125,-.14);
   basket(B,draw,s,true);bed(B,draw,.264,s);
-  let h=.554+.285*spread;
-  disk(draw,B,'screen',.824,h,.085,[139,143,150]);
-  disk(draw,B,'collar',.97,h+.19,.186,steel);
-  disk(draw,B,'group',.71,h+.346,.16,[72,67,60]);
-  wetBed(B,draw,s,h,.129);
-  mark(B,.533,h-.088,.61,'screen',-.59);mark(B,.401,0,.68,'puck',.52);
+  const h=.308+.285*spread;
+  groupHead(B,draw,s,h,.129);
+  puckLabels(B,mark,s,h,.264);
+  filterFace(F(B,0,-.193,0),draw);
  }else{
-  const q=id===7?7+s:5.94+1.06*s,f=id===7?1:ease(s,.875,1),a=id===7?s:0,level=cupFill(q);
-  const B=F(A,0,mix(-.886,-.208,f),0,.846+.152*f,.24+.28*f+.43*a,-.22);
+  const q=id===7?7+s:5.92+1.04*s,level=cupFill(q);
+  const B=id===7?F(A,0,-.208,0,.998,.52+.43*s,-.22):
+    F(A,0,-.886,0,.846,-.21+.255*ease(q,6.002,6.223)+.16*ease(q,6.63,6.96),-.22);
   cup(B,draw,level,q);
-  if(f<.998){
-   const top=1.844-.78*f;
-   let G=F(B,0,top,0,.77*(1-f));
+  if(id===6){
+   const G=F(B,0,1.844,0,.77);
    basket(G,draw,s,false);
-   disk(draw,G,'underside',.742,-.184,.036,[94,73,57]);
-   disk(draw,G,'lock',1,.442,.142,steel);
-   const bottom=top-.22*.77*(1-f);
-   espressoFlow(F(B,0,bottom,0,1),draw,q,bottom-waterline(level));
-   if(s<.71)mark(B,.012,1.123,0,'espresso',-.11);
+   disk(draw,G,'lock',1,.442,.148,steel);
+   const outlet=F(G,0,-.193,0);
+   filterFace(outlet,draw);
+   espressoFlow(outlet,draw,q,(1.844-waterline(level))/.77-.193);
+   if(q<6.06)mark(G,.34,-.195,.49,'basket',-.11);
+   else if(q<6.813)mark(G,0,-.68,0,'espresso',-.11);
   }else{
    mark(B,.232,.78,.19,'crema',-.64);mark(B,.52,.422,.268,'porcelain',.36);
   }
@@ -561,7 +648,7 @@ function brewer(o,draw){
   pipe(A,key,[[x1,y1,0],[x2-.06,y1,0],[x2,y1-.08,0],[x2-.025,y2+.11,0],[x2-.089,y2+.014,0],[x1,y2,0]],w,col,mat,18);
  }
  function coffeeCup(A,scale,esp){
-  cup(F(A,0,.068*scale,0,scale,0,.08),draw,fill,7+.84*fill,{cut:true,espresso:esp});
+  cup(F(A,0,.068*scale,0,scale,0,.08),draw,fill,esp?o.pourPhase:7+.84*fill,{cut:true,espresso:esp});
  }
  function espresso(A){
   // Steel chassis, rolled drip tray, inset slats, twin valve wheels and dial.
@@ -625,10 +712,10 @@ function brewer(o,draw){
    cyl(A,i*.995,-.316,.612,.031,.082,ink,'graphite')
   }
   coffeeCup(F(B,0,-.736,0),.427,true);
-  if(o.flow>.003){
-   const len=.736-.138-.427*(.068+waterline(fill));
-   const q=6.16+.541*fill;
-   espressoFlow(F(B,0,-.141,0,.21+o.flow*.113,0,0,0,1,.28),draw,q,len);
+  if(o.pourPhase!=null){
+   const outlet=F(B,0,-.144,0,.179);
+   const len=(.736-.144-.427*(.068+waterline(fill)))/.179;
+   espressoFlow(outlet,draw,o.pourPhase,len,true);
   }
  }
  function pourover(A){
@@ -827,12 +914,12 @@ function journey(q,draw,mark){
  // A single basket collects the grind, then rises into the group head.
  const enter=E(2.71,3.075),tampIn=E(3.80,4.15),down=E(4.15,4.50),up=E(4.57,4.988),
  fit=E(4.79,5.18),pullback=E(5.66,6.10),topside=E(6.78,7.26),over=E(7.19,8);
- const tilt=.327+.227*(1-E(3.157,3.464))-.067*tampIn-.04*fit-.087*pullback+.355*topside+.79*over;
+ const tilt=.327+.227*(1-E(3.157,3.464))-.067*tampIn-.04*fit-.106*E(5.19,5.4)-.327*E(5.68,5.95)+.255*E(6.004,6.206)+.091*E(6.55,6.8)+.355*topside+.79*over;
  const mag=.873+.154*tampIn+.091*fit-.376*pullback+.224*topside+.084*over;
  const y=-.663-2.51*(1-enter)+.031*tampIn+.395*fit+.822*pullback+.54*E(6.92,7.29)+1.16*topside+.935*over;
  const assembly=F(null,0,y,0,mag,tilt,-.138+.123*pullback);
- const opening=E(4.9,5.22)*(1-E(5.66,5.99));
- const wet=E(5.18,5.89);
+ const opening=E(4.9,5.22)*(1-E(5.72,5.914));
+ const wet=ramp(q,5.215,5.746);
  const fill=E(3.302,3.802),h=.355*fill-.127*down;
  if(q<7.33){
   basket(assembly,draw,0,opening||false);
@@ -852,24 +939,24 @@ function journey(q,draw,mark){
   if(q>4.26&&q<4.63){mark(tool,.24,.854,.19,'walnut',-.60);mark(assembly,.747,.071,.387,'basket',.55)}
  }
  if(q>4.943&&q<7.33){
-  const gap=.583+1.97*(1-E(4.943,5.215))-.20*pullback;
-  const shower=F(assembly,0,gap,0,1);
-  disk(draw,shower,'screen',.824,0,.085,[139,143,150]);
-  disk(draw,shower,'collar',.97,.19,.186,steel);
-  disk(draw,shower,'group',.71,.346,.16,[72,67,60]);
-  if(q>=5.18&&q<6.15)wetBed(assembly,draw,wet,gap,h-.135);
-  if(q>5.24&&q<5.64){mark(assembly,.533,gap-.088,.61,'screen',-.61);mark(assembly,.401,.01,.67,'puck',.52)}
+  const gap=.308+2.245*(1-E(4.943,5.215));
+  groupHead(assembly,draw,wet,gap,h-.135);
+  if(q>5.24&&q<5.675)puckLabels(assembly,mark,wet,gap,h);
  }
  if(q<5.55)return;
  // Move from the underside of the filter to the cup. Pull the camera into
  // the crema only after the stream has pinched off.
  const level=cupFill(q);
  const cupY=mix(-.938,-.248,topside)+.019*over;
- const cy=mix(-2.38,cupY,pullback)+.162*topside+.127*over;
- const C=F(null,0,cy,0,mag,tilt,-.32-.2*topside);
+ const cy=mix(-2.38,cupY,E(5.66,6.015))+.162*topside+.127*over;
+ // Both ends share the same vertical axis in model space.
+ const distance=q<7.2?(y-cy)/(mag*cos(tilt)):0;
+ const C=F(null,0,cy,-distance*mag*sin(tilt)*(1-E(6.96,7.2)),mag,tilt,-.32-.2*topside);
  cup(C,draw,level,q);
- const nozzle=F(null,0,y-.19*mag*cos(tilt),-.19*mag*sin(tilt),mag);
- espressoFlow(nozzle,draw,q,(y-cy)/mag-(.19+waterline(level))*cos(tilt));
+ const outlet=F(assembly,0,-.193,0);
+ if(q>5.914&&q<7.33)filterFace(outlet,draw);
+ espressoFlow(outlet,draw,q,distance-.193-waterline(level));
+ if(q>5.947&&q<6.046)mark(assembly,.34,-.195,.49,'basket',-.16);
  if(q>6.21&&q<6.72)mark(assembly,0,-.58,0,'espresso',-.05);
  if(q>7.28&&q<7.76){
   mark(C,.231,.77,.191,'crema',-.63);mark(C,.515,.414,.27,'porcelain',.42);
@@ -908,5 +995,5 @@ function scene(t,o,draw,mark){
  if(id===2)bean(F(A,-.048,0,0,.895+.187*s,.105,-.29+1.16*(1-s),-.53),s,draw,mark);
  if(id>=3)brew(id,s,A,draw,mark,o);
 }
-global.Coffee3D={renderer,scene,stops,at,timeline};
+global.Coffee3D={renderer,scene,stops,at,timeline,cupFill};
 })(typeof window==='undefined'?globalThis:window);

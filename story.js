@@ -200,7 +200,8 @@ function render(T){
  tamper.setAttribute('opacity',ramp(t,.53,.55)*(1-ramp(t,.6,.62)));
  tamper.setAttribute('transform','translate(0,'+(lerp(250,346,tampT)-lift*60)+')');
  // shot
- var shot=ramp(t,.64,.92), sec=shot*30;
+ var chapter=window.Coffee3D.timeline(t), collected=window.Coffee3D.cupFill(chapter);
+ var sec=6.5*ramp(chapter,5.215,6.06)+23.5*ramp(chapter,6.06,6.95),shot=sec/30;
  head.setAttribute('opacity',ramp(t,.6,.63)*(1-ramp(t,.93,.97)));
  waterG.setAttribute('opacity',ramp(t,.64,.66)*(1-ramp(t,.9,.93)));water.forEach(function(w,i){w.setAttribute('stroke-dashoffset',(-(t*1400+i*4)%12).toFixed(1));});
  cup.setAttribute('opacity',ramp(t,.58,.63));
@@ -226,7 +227,7 @@ function render(T){
  else if(t<.3)tt='Week '+Math.max(1,Math.round(lerp(1,3,ramp(t,.16,.29))));
  else if(t<.45){var m=lerp(0,12,ramp(t,.3,.44));tt=Math.floor(m)+':'+String(Math.floor((m%1)*60)).padStart(2,'0')+' min';}
  else if(t<.55)tt=lerp(0,3,ramp(t,.45,.53)).toFixed(1)+' s';
- else if(t<.64)tt='0.5 s';
+ else if(t<.62)tt='0.5 s';
  else tt=sec.toFixed(1)+' s';
  timeEl.textContent=tt;prog.style.width=(t*100)+'%';
  // readouts
@@ -235,7 +236,11 @@ function render(T){
  else if(t<.3)h=R([['Seeds','2'],['Covering','Parchment'],['Process','Washed']]);
  else if(t<.45)h=R([['Bean temp',Math.round(lerp(20,218,ease(roast)))+' °C'],['Mass lost',Math.round(lerp(0,16,roast))+'%'],['Volume','+'+Math.round(lerp(0,60,roast))+'%']]);
  else if(t<.62)h=R([['Dose','18.0 g'],['Median size','~250 µm'],['Fines','~12%']]);
- else h=R([['Pressure',(sec<4?lerp(2,9,sec/4):9).toFixed(1)+' bar'],['In cup',Math.round(lerp(0,36,ease(ramp(t,.69,.92))))+' g'],['TDS',(ramp(t,.69,.92)>0?lerp(16,10,ramp(t,.69,.92)).toFixed(1):'–')+'%'],['Yield',Math.round(lerp(0,20,ramp(t,.69,.92)))+'%']]);
+ else {
+  var pressure=window.espressoLab?window.espressoLab.brewFrame('espresso',1,sec/30).pressure:0;
+  var tds=16-6*collected;
+  h=R([['Pressure',pressure.toFixed(1)+' bar'],['In cup',(36*collected).toFixed(1)+' g'],['TDS',collected?tds.toFixed(1)+'%':'–'],['Yield',Math.round(2*collected*tds)+'%']]);
+ }
  if(ro.__h!==h){ro.innerHTML=h;ro.__h=h;}
 }
 var story=root.querySelector('.story-track'),beatsEls=[].slice.call(root.querySelectorAll('.story-beat'));

@@ -11,7 +11,9 @@ const sources=[
  ['Textural changes during roasting','https://www.sciencedirect.com/science/article/pii/S0023643800907497'],
  ['The role of fines in espresso extraction','https://pubmed.ncbi.nlm.nih.gov/38453983/'],
  ['Permeability of packed coffee beds','https://www.sciencedirect.com/science/article/pii/S0260877414004737'],
- ['The physics of espresso foam','https://pmc.ncbi.nlm.nih.gov/articles/PMC3140933/']
+ ['The physics of espresso foam','https://pmc.ncbi.nlm.nih.gov/articles/PMC3140933/'],
+ ['X-ray imaging of water in a coffee bed','https://doi.org/10.1063/5.0245167'],
+ ['Clive Coffee · Reading a bottomless shot','https://clivecoffee.com/blogs/learn/how-to-use-a-bottomless-portafilter-clive-coffee']
 ];
 const facts=[
  ['Ripening','Fourteen cherries share this branch. Move the slider and watch the fruit ripen at different rates. The greenest cherries are tucked near the growing tip.',
@@ -24,10 +26,10 @@ const facts=[
  'Two grinds with the same median particle size can contain very different amounts of fine powder. In espresso experiments, increasing the proportion of particles smaller than 100 micrometres slowed the flow through the bed.',3],
  ['Compression','Watch the flat steel base meet the grounds. Its edge fits just inside the basket. At the end of the stroke the tamper lifts away.',
  'The space left between particles forms a network of passages. Packing changes how readily water travels through that network. A level surface can still conceal a less dense patch of grounds underneath.',4],
- ['Wetting','The near wall of the basket is cut away. Follow the water from the shower screen to the top of the coffee bed. The darker streaks show an illustrative wetting front.',
- 'The pump supplies pressure. How quickly water passes through the bed also depends on how the particles are packed. Less resistant paths carry more flow. The streaks illustrate how the wetting front might advance through a puck.',4],
- ['Extraction','Watch the threads of espresso gather below the basket. Move the slider to compare the first dark stream with the lighter flow at the end.',
- 'In this example, 18 grams of coffee produce 36 grams of espresso. That gives a brew ratio of 1 to 2 by mass. The colour of the pour is a useful visual cue, while the mass in the cup gives a repeatable stopping point.',3],
+ ['Wetting','Move the slider to follow the dark band down through the puck. The basket wall is cut away so you can see where water has reached.',
+ 'The boundary between wetter and drier grounds is called the wetting front. Researchers have tracked it with X-rays during espresso brewing. Here the boundary is exaggerated so you can follow it as pressure builds.',6],
+ ['Extraction','Start at the left of the slider to see the first beads. Follow them into a stream, then watch the last drops fall.',
+ 'A bottomless portafilter leaves the perforated basket exposed. A spouted one collects the same flow and redirects it. The colour varies with the coffee. In this example, 18 grams of grounds yield 36 grams of espresso, a brew ratio of 1 to 2.',7],
  ['View into cup','Tilt the cup toward you. The thin golden surface is crema, a foam carried by the liquid espresso underneath.',
  'As espresso leaves the high-pressure basket, dissolved carbon dioxide forms bubbles. The liquid between them drains and bubbles merge. Notice how a shot changes as it rests. In this example, 36 grams at 10% dissolved solids contain 3.6 grams of extracted coffee.',5]
 ];
@@ -161,7 +163,11 @@ function drawDetail(){
  const p=range.valueAsNumber/100,split=index===1?Math.max(0,(p-.59)/.41):0;
  const markers=second(view,0,{id:index,phase:p,zoom:zoom*[.776,.846-.155*split,.96,1.02,.87,.95,.777,.96][index],turn:yaw,pitch,open:Math.min(1,p/.37),split});
  if(Math.abs(yaw)+Math.abs(pitch)<.22&&zoom<=1.02)annotation(view,markers);
- $('.sc-range output').textContent=index===1?(p<.08?'Whole':p<.37?'Opening':p<=.59?'Cutaway':'Separated'):range.value+'%';
+ const stage=index===1?(p<.08?'Whole':p<.37?'Opening':p<=.59?'Cutaway':'Separated'):
+  index===5?(p===0?'Dry grounds':p<.22?'First contact':p<.92?'Wetting front':'Wet puck'):
+  index===6?(p<.02?'Basket':p<.13?'Beading':p<.2?'Merging':p<.58?'Steady flow':p<.85?'Blonding':p<1?'Last drops':'In the cup'):range.value+'%';
+ $('.sc-range output').textContent=stage;
+ range.setAttribute('aria-valuetext',stage);
  smaller.disabled=zoom<=.65;bigger.disabled=zoom>=1.85;
 }
 function schedule(){if(!renderFrame)renderFrame=requestAnimationFrame(drawDetail)}
@@ -198,8 +204,13 @@ view.onkeydown=e=>{
 };
 addEventListener('resize',()=>{invalidate();schedule()});
 root.classList.add('has-studies');root.drawStudy=update;invalidate();
-if(location.hash==='#studies'||document.body.hasAttribute('data-proof')){
- const start=()=>scrollTo(0,track.getBoundingClientRect().top+scrollY);
+const shotStart=location.hash==='#pour'||(!location.hash&&document.body.hasAttribute('data-pour'));
+if(shotStart||location.hash==='#studies'||document.body.hasAttribute('data-proof')){
+ const start=()=>{
+  const r=track.getBoundingClientRect();
+  const offset=shotStart ? .84*(stops[5]+.215*(stops[6]-stops[5])) : 0;
+  scrollTo({top:r.top+scrollY+offset*(r.height-innerHeight),behavior:'instant'});
+ };
  requestAnimationFrame(start);
 }
 })();

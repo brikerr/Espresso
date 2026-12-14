@@ -31,3 +31,9 @@ The standalone preview opens at the cup study. The multi-file project opens at t
 Use the time slider, the arrow keys on the slider or Play. Playback compresses each example to 12 seconds. The French press replay spends more time on pressing and pouring. The time slider and both plots retain a linear time axis. Moving over either timeline shows the corresponding moment. Select a position to hold it, then select it again or press Escape to release it. Each compound button isolates a band. Choose a grind sample to change both comparison plots. The selected dot describes the end of the brew. The three live values next to the brewer describe the time selected.
 
 The new study lives in lab.js, infographics.css and the parametric geometry in coffee-3d.js. It requires no extra libraries. The charts show the existing illustrative model. No new measured data was added.
+
+## Extraction study
+
+Use #pour to open the cutaway, then Play or scroll to move from wetting to the last drops. The standalone review opens here. The regular site retains its introduction. Inspect puck and Inspect pour have separate scrubbers with named stages.
+
+The wetting front is inspired by Foster et al., Physics of Fluids (2025), https://doi.org/10.1063/5.0245167. The bottomless basket progression is based on Clive Coffee's guide, https://clivecoffee.com/blogs/learn/how-to-use-a-bottomless-portafilter-clive-coffee. The geometry, headspace, roughness and timing are illustrative. The story reads the cup mass from its animated fill. The lab uses the selected grind to time the first drops. Its illustrative pump pressure falls to zero as the last drops drain.

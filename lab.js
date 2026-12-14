@@ -341,7 +341,9 @@
       var t0 = 6.5 * slow, out = 2 * dose * Math.pow(smooth(t0, T, t), 1.05);
       var inn = 1.1 * dose * smooth(0, t0, t) + out;
       var p = t < 5 ? 3 * smooth(0, 3, t) : t < 8 ? 3 + 6 * smooth(5, 8, t) : 9 - 2 * smooth(20, T, t) * (1.2 - 0.2 * slow);
-      return { inn: inn, out: out, aux: p };
+      // The pump cuts out as the stream breaks and residual drops drain.
+      p *= 1 - smooth(t0 + .78 * (T - t0), t0 + .86 * (T - t0), t);
+      return { inn: inn, out: out, aux: p, firstDrop: t0 };
     }
     var water = Math.round(dose * parseFloat(c.ratio.split(':')[1]));
     var ret = 2 * dose, Tamb = 22;
@@ -493,7 +495,11 @@
     const delta=.002*T;
     const rate=(trace(brew,g,Math.min(T,t+delta)).out-trace(brew,g,Math.max(0,t-delta)).out)/(delta*2);
     const flow=Math.min(1,rate/({espresso:2.3,pourover:1.6,aeropress:6.8,frenchpress:21}[brew]));
-    return {device:brew,progress,flow:t>0&&t<T?flow:0,water:s.inn/final.inn,pressure:s.aux,fill:s.out/final.out,out:s.out};
+    // The first falling drop reaches the cup at the onset of the trace.
+    const pourPhase=brew!=='espresso'?null:t<s.firstDrop
+      ?6.06+(t-s.firstDrop)*.104
+      :6.06+.9*(t-s.firstDrop)/(T-s.firstDrop);
+    return {device:brew,progress,pourPhase,flow:t>0&&t<T?flow:0,water:s.inn/final.inn,pressure:s.aux,fill:s.out/final.out,out:s.out};
   }
   let yaw=0,drag=null,method='';
   function requestCup(fast){
@@ -552,7 +558,7 @@
     $('cxAux').textContent=espresso?s.aux.toFixed(1)+' bar':Math.round(s.aux)+' °C';
     const grams=ex.total*parseFloat(c.dose)/100;
     const process={
-      espresso:t<6?'The pump wets the grounds. Watch the needle climb as pressure builds.':'The pump forces water through the puck. The gauge follows the pressure curve below.',
+      espresso:t<s.firstDrop?'Water spreads over the grounds and works down through the puck.':t<s.firstDrop+2?'Dark drops collect beneath the basket and join into a stream.':'The stream lightens as the cup fills. The gauge follows the pressure curve below.',
       pourover:t<20?'The first pour wets the grounds in the paper filter before coffee reaches the carafe.':'Gravity draws the brew through the paper filter. The carafe collects each pour.',
       aeropress:t<90?'The coffee steeps inside the chamber. A few drops can pass through the filter.':'The plunger pushes coffee through the filter into the cup below.',
       frenchpress:t<192?'The coffee steeps in the glass carafe. The cup stays empty during immersion.':t<225?'The mesh plunger separates the grounds from the brew before pouring.':'The mesh holds back the grounds as coffee pours into the cup.'
