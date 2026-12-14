@@ -14,7 +14,7 @@ The source uses the original hosting setup, font URLs, audio and Three.js depend
 
 ## Controls
 
-Choose Play to watch one 33-second sequence. Scrolling, touching another control or opening a study pauses automatic playback. Scroll either way or choose the arrows to change chapter. Sculpted and Engraved switch the main illustration. Inspect opens the 3D study in either mode. Drag to rotate or focus the model and use the arrow keys. Use plus and minus to zoom, Home to reset, Escape to dismiss. Use the slider for the stage animation. The cherry reveals a cut face and then separates. The final cup opens into the lab. Engraved retains the original illustrated ending.
+Choose Play to watch one 33-second sequence. Scrolling, touching another control or opening a study pauses automatic playback. Scroll either way or choose the arrows to change chapter. The story uses 3D throughout. Select Inspect or the model to open a closer view. Drag to rotate or focus the model and use the arrow keys. Use plus and minus to zoom, Home to reset, Escape to dismiss. Use the slider for the stage animation. The cherry reveals a cut face and then separates. The final cup opens into the lab.
 
 ## Edition 03
 

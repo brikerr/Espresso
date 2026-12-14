@@ -1,4 +1,4 @@
-/* The original engraving and the model share one stage and one chapter clock. */
+/* The 3D models follow the story chapter clock. */
 #story.has-studies .story-track {height:1055vh;align-items:start;grid-template-columns:40% 60%;max-width:1490px}
 .has-studies .story-stagewrap,.has-studies .story-beats {position:sticky;top:0;height:100vh}
 .has-studies .story-beats {display:grid;align-items:center;padding:84px 0 52px clamp(32px,5vw,88px)}
@@ -12,21 +12,16 @@
 .has-studies .story-stage > .sc-art {position:absolute;inset:10% 3% 14%;width:94%;height:76%;z-index:2}
 .sc-art,.sc-canvas {display:block;border:none;background:none;cursor:zoom-in;color:inherit}
 .sc-art canvas,.sc-canvas {width:100%;height:100%}
-.has-studies.is-sculpted #storyScene,.has-studies.is-sculpted .story-gl-ink {opacity:0}
+#story #storyScene,#story .story-gl-ink {display:none}
 .has-studies .sc-art[hidden],.sc-dialog [hidden] {display:none!important}
 #story.has-studies #puck3dContainer {height:clamp(135px,25vh,255px);width:min(100%,310px);margin:8px auto 0 0}
 #story.has-studies #puck3dContainer .rotate-hint {display:none}
-.sc-mode,.sc-move,.sc-tools,.sc-nav,.sc-caption {display:flex;align-items:center}
+.sc-move,.sc-tools,.sc-nav,.sc-caption {display:flex;align-items:center}
 #story .sc-btn {display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--font-body);font-weight:450;font-size:13px;cursor:pointer;background:none;border:0;color:var(--story-ink);min-height:38px;padding:0 6px;white-space:nowrap;border-radius:0}
 #story .sc-btn svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 #story .sc-btn:hover {color:var(--primary)}
 #story .sc-btn:focus-visible,#story .sc-art:focus-visible,.sc-dialog :focus-visible {outline:1.6px solid var(--primary);outline-offset:3px}
 #story .sc-inspect {justify-self:start;align-self:flex-start;margin-top:24px;border-bottom:1px solid var(--story-line);padding:0}
-.sc-mode {position:fixed;top:15px;right:76px;gap:6px;z-index:52;visibility:hidden}
-body.in-story:not(.tour-active) .sc-mode {visibility:visible}
-#story .sc-mode button {font-size:12px;color:var(--story-muted);position:relative}
-#story .sc-mode button[aria-pressed=true] {color:var(--story-ink)}
-.sc-mode button[aria-pressed=true]:after {content:"";position:absolute;bottom:0;left:6px;right:6px;height:1px;background:currentColor}
 .sc-nav {position:absolute;bottom:5.5%;gap:13px;left:clamp(32px,5vw,88px);color:var(--story-t2)}
 .sc-count,.sc-note,.sc-range,.sc-tiny {font:11px var(--font-mono);text-transform:uppercase;letter-spacing:.11em;font-variant-numeric:tabular-nums}
 .sc-count {margin:0 6px}
@@ -57,7 +52,6 @@ body.in-story:not(.tour-active) .sc-mode {visibility:visible}
 .sc-lock {overflow:hidden}
 @media(max-width:1060px){
  .has-studies .story-beat h3 {font-size:42px}
- .sc-mode {right:60px}
  .sc-note {display:none}
  .sc-detail {grid-template-columns:55fr 45fr}
 }
@@ -85,10 +79,6 @@ body.in-story:not(.tour-active) .sc-mode {visibility:visible}
  .has-studies .story-readout div span {font-size:8px}
  #story.has-studies #puck3dContainer {display:none}
  .sc-nav {bottom:10px;left:6vw;right:6vw;gap:8px}
- #story .sc-mode {visibility:hidden;position:absolute;top:auto;right:0;bottom:0}
- body.in-story:not(.tour-active) #story .sc-mode {visibility:visible}
- #story .sc-mode .sc-btn {font-size:11px}
- #story .sc-mode svg {display:none}
  .sc-count {font-size:10px}
  .sc-detail {display:block;padding:0 6% 22px}
  .sc-canvas {height:39svh;min-height:210px}
@@ -109,30 +99,13 @@ body.in-story:not(.tour-active) .sc-mode {visibility:visible}
 .sc-range output {font:inherit}
 .sc-dialog:not([open]) {display:none}
 .sc-dialog .sc-caption span {font:11px var(--font-mono)}
-@media (max-width:380px){.sc-nav{gap:3px}.sc-count{margin:0 3px}#story .sc-mode .sc-btn{padding:0 4px}}
-@media (min-width:821px) and (max-width:940px){#story .sc-mode .sc-btn svg{display:none}}
+@media (max-width:380px){.sc-nav{gap:3px}.sc-count{margin:0 3px}}
 @media (min-width:821px) and (max-height:600px){.has-studies .story-beats {padding-top:54px;padding-bottom:42px}.has-studies .story-beat h3{font-size:34px}.has-studies .story-beat p{font-size:14px}#story .sc-inspect{margin-top:6px}}
 
 .sc-iris {position:fixed;inset:0;display:none;background:#2e1709;z-index:40;pointer-events:none}
-#story.is-sculpted #puck3dContainer,#story.is-sculpted .story-gl-end {display:none!important}
+#story.has-studies #puck3dContainer,#story.has-studies .story-gl-end {display:none!important}
 #story .sc-nav .sc-play {width:auto;border:0;gap:4px;padding-left:8px}
 .sc-art {mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
 #story .sc-note {display:none}
-@media(max-width:820px){#story .sc-nav .sc-play {width:35px;padding:0}#story .sc-play span {display:none}#story .sc-mode{gap:2px}}
+@media(max-width:820px){#story .sc-nav .sc-play {width:35px;padding:0}#story .sc-play span {display:none}}
 @media(max-width:380px){#story .sc-nav{left:3vw;right:3vw}#story .sc-nav>.sc-btn{width:31px;min-height:32px}#story .sc-count{font-size:9px}}
-
-/* Once the engraving is hidden its exit zoom must not widen the lab. */
-#story.is-sculpted #storyScene,
-#story #storyScene[style*="visibility: hidden"] {transform:none!important}
-
-@media(max-width:820px){
-  /* The two mode labels share the mobile nav with circular arrow controls. */
-  #story .sc-nav .sc-mode .sc-btn {
-    width:auto;flex:none;border:0;border-radius:0;padding-inline:7px;
-  }
-  #story .sc-nav .sc-mode {gap:4px}
-}
-@media(max-width:355px){
-  #story .sc-nav .sc-mode .sc-btn {padding-inline:4px}
-  #story .sc-nav .sc-mode {gap:1px}
-}

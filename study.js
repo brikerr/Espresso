@@ -31,7 +31,7 @@ const facts=[
  ['View into cup','Tilt the cup toward you. The thin golden surface is crema, a foam carried by the liquid espresso underneath.',
  'As espresso leaves the high-pressure basket, dissolved carbon dioxide forms bubbles. The liquid between them drains and bubbles merge. Notice how a shot changes as it rests. In this example, 36 grams at 10% dissolved solids contain 3.6 grams of extracted coffee.',5]
 ];
-const icons={open:'M14 4h6v6M20 4 10 14M10 5H5v14h14v-5',left:'M19 12H5m6-6-6 6 6 6',right:'M5 12h14m-6-6 6 6-6 6',close:'M5 5l14 14M19 5 5 19',plus:'M5 12h14M12 5v14',minus:'M5 12h14',reset:'M4 10A8 8 0 1 1 6 17M4 4v6h6',form:'M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',line:'M3 9Q12 1 21 9M3 13Q12 5 21 13M3 17Q12 9 21 17'};
+const icons={open:'M14 4h6v6M20 4 10 14M10 5H5v14h14v-5',left:'M19 12H5m6-6-6 6 6 6',right:'M5 12h14m-6-6 6 6-6 6',close:'M5 5l14 14M19 5 5 19',plus:'M5 12h14M12 5v14',minus:'M5 12h14',reset:'M4 10A8 8 0 1 1 6 17M4 4v6h6'};
 const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
 const $=(s,p=root)=>p.querySelector(s);
 const make=(el,cls,parent,html='')=>{let n=document.createElement(el);n.className=cls;n.innerHTML=html;parent.appendChild(n);return n};
@@ -43,16 +43,12 @@ const surface=make('button','sc-art',stage,'<canvas aria-hidden="true"></canvas>
 const nav=make('nav','sc-nav',copy);nav.setAttribute('aria-label','Story chapters');
 const previous=button(nav,'','left','','Previous chapter'),counter=make('span','sc-count',nav),next=button(nav,'','right','','Next chapter');
 const hint=make('span','sc-note',nav,'Scroll to brew');
-const mode=make('div','sc-mode',root),solid=button(mode,'','form','Sculpted'),line=button(mode,'','line','Engraved');
-const small=matchMedia('(max-width:820px)');
-function adapt(){(small.matches?nav:root).appendChild(mode)}
-adapt();small.addEventListener('change',adapt);
 const box=make('dialog','sc-dialog',root,'<div class="sc-caption"><span class="sc-tiny"></span></div><div class="sc-detail"><div><canvas class="sc-canvas" tabindex="0"></canvas><div class="sc-tools"><span>Drag to rotate</span></div></div><div class="sc-info"><div class="sc-tiny">From branch to cup</div><h2 id="sc-title"></h2><p></p><label class="sc-range" for="sc-progress"><span></span><output></output></label><input type="range" id="sc-progress" min="0" max="100" step="1"><details><summary>Field notes</summary><p></p><a rel="noopener" target="_blank"></a></details><div class="sc-move"></div></div></div>');
 box.setAttribute('aria-labelledby','sc-title');
 const view=$('.sc-canvas'),tools=$('.sc-tools'),move=$('.sc-move'),range=$('#sc-progress'),close=button($('.sc-caption'),'sc-close','close','','Close detail');
 const smaller=button(tools,'','minus','','Zoom out'),bigger=button(tools,'','plus','','Zoom in'),reset=button(tools,'','reset','','Reset view');
 const prior=button(move,'','left','Previous','Previous model'),after=button(move,'','right','Next','Next model');
-let current=-1,T=0,sculpted=true,index=0,yaw=0,pitch=0,zoom=1,drag=null,renderFrame=0;
+let current=-1,T=0,index=0,yaw=0,pitch=0,zoom=1,drag=null,renderFrame=0;
 const pad=n=>String(n).padStart(2,'0'),presets=[.48,.52,.68,.52,.5,.54,.51,.56];
 const chapterProgress=i=>stops[i]+(stops[i+1]-stops[i])*presets[i];
 let last='',timer,dirty=true;
@@ -111,8 +107,10 @@ function annotation(c,points){
  const ink=getComputedStyle(root).getPropertyValue('--story-ink').trim();
  g.save();g.strokeStyle=g.fillStyle=ink;g.lineWidth=d*.85;
  g.font=(c.clientWidth<520?10:12)*d+'px Menlo, monospace';g.textBaseline='middle';
+ // Keep the entire word inside the opaque part of the stage's 3% edge fade.
+ const inset=(c===canvas?w*.03:0)+6*d;
  for(let p of points){
-  let x=p.x*w,y=p.y*h,tx=w-g.measureText(p.title).width-d*6,ty=h*(.5+p.slot*.49);
+  let x=p.x*w,y=p.y*h,tx=w-g.measureText(p.title).width-inset,ty=h*(.5+p.slot*.49);
   if(tx<x+d*14)continue;
   g.beginPath();g.moveTo(x,y);g.lineTo(tx-22*d,ty);g.lineTo(tx-6*d,ty);g.stroke();
   g.beginPath();g.arc(x,y,d*2.1,0,Math.PI*2);g.fill();g.fillText(p.title,tx,ty);
@@ -120,7 +118,7 @@ function annotation(c,points){
  g.restore();
 }
 function renderArt(fast){
- if(!sculpted||current<0||surface.hidden)return;
+ if(current<0||surface.hidden)return;
  size(canvas,fast);
  const params=reduced.matches&&!playing?{id:current,phase:presets[current],zoom:.88}:{story:true,zoom:.965};
  const labels=paint(canvas,T,params);
@@ -139,28 +137,23 @@ function update(raw){
   next.setAttribute('aria-label',i===7?'Finish the shot':'Next chapter');
   surface.setAttribute('aria-label','Inspect '+names[i]+' in 3D');
   hint.textContent=i===7?'To the lab':'Scroll to brew';
-  solid.setAttribute('aria-pressed',sculpted);line.setAttribute('aria-pressed',!sculpted);
  }
  let fade=Math.max(0,Math.min(1,(raw-.84)/.055));
- surface.hidden=!sculpted||raw>=.925;
+ surface.hidden=raw>=.925;
  const finish=Math.min(1,Math.max(0,(raw-.85)/.074));
- if(sculpted&&finish>0&&raw<.99){
+ if(finish>0&&raw<.99){
   const r=surface.getBoundingClientRect(),radius=finish*finish*Math.hypot(innerWidth,innerHeight);
   iris.style.clipPath='circle('+radius+'px at '+(r.left+r.width*.5)+'px '+(r.top+r.height*.43)+'px)';
   iris.style.display='block';
  }else iris.style.display='none';
- if(sculpted&&raw>=.925&&raw<.99)iris.style.clipPath='none';
- root.classList.toggle('is-sculpted',sculpted);
- $('#storyScene').style.opacity=sculpted?0:1;surface.style.opacity=1;
+ if(raw>=.925&&raw<.99)iris.style.clipPath='none';
  copy.style.opacity=1-fade;copy.inert=fade>=1;
- mode.hidden=fade>=1;mode.style.display=fade>=1?'none':'';
  let key=T.toFixed(5)+'-'+surface.hidden;
  if(!dirty&&key===last)return;
  last=key;dirty=false;clearTimeout(timer);
  renderArt(true);timer=setTimeout(()=>renderArt(false),130);
 }
 function invalidate(){dirty=true;update(root.__storyT||0)}
-solid.onclick=()=>{sculpted=true;invalidate()};line.onclick=()=>{sculpted=false;invalidate()};
 const watch=new MutationObserver(invalidate);watch.observe(document.documentElement,{attributeFilter:['data-theme']});
 function drawDetail(){
  renderFrame=0;if(!box.open)return;
